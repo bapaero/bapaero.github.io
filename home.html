@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -437,7 +438,7 @@
       <form id="log-auth-form" class="space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Owner Email</label>
-          <input type="email" id="log-auth-email" required placeholder="your-email@example.com"
+          <input type="email" id="log-auth-email" required placeholder="owner@example.com"
             class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
         </div>
         <div>
@@ -750,9 +751,11 @@
     const logVerifyApp = initializeApp(firebaseConfig, "logVerifyInstance");
     const logVerifyAuth = getAuth(logVerifyApp);
 
-    const AUDIT_LOG_OWNER_EMAIL = "bwat3513@gmail.com";
-
-    // "kenny@barryavenueplating.com"
+    // Approved owner/admin emails allowed to unlock the Audit Log
+    const AUDIT_LOG_OWNER_EMAILS = [
+      "bwat3513@gmail.com",
+      "your-second-email@example.com"
+    ];
 
     let authMode = 'login';
     let currentUser = null;
@@ -827,7 +830,7 @@
 
       const rows = [
         ["Barry Ave Plating Co. — Inventory Export"],
-        [`Exported: ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, `Filter: ${catFilter} / ${subFilter}`],
+        [`Exported: ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, "", "", "", "", `Filter: ${catFilter} / ${subFilter}`],
         [],
         [
           "Item #",
@@ -871,6 +874,7 @@
       });
 
       const lastDataRow = firstDataRow + items.length - 1;
+      const totalRowNumber = lastDataRow + 1;
 
       rows.push([
         `TOTAL (${items.length} items)`,
@@ -888,6 +892,16 @@
       ]);
 
       const wsInventory = XLSX.utils.aoa_to_sheet(rows);
+      wsInventory["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } },
+        { s: { r: 1, c: 5 }, e: { r: 1, c: 11 } }
+      ];
+      wsInventory["!rows"] = [
+        { hpt: 24 },
+        { hpt: 18 },
+        { hpt: 10 },
+        { hpt: 22 }
+      ];
       wsInventory["!cols"] = [
         { wch: 14 },
         { wch: 20 },
@@ -899,9 +913,21 @@
         { wch: 12 },
         { wch: 10 },
         { wch: 14 },
-        { wch: 14 },
-        { wch: 16 }
+        { wch: 15 },
+        { wch: 17 }
       ];
+
+      for (let r = firstDataRow; r <= totalRowNumber; r++) {
+        const qtyCell = wsInventory[`H${r}`];
+        const minCell = wsInventory[`I${r}`];
+        const priceCell = wsInventory[`K${r}`];
+        const totalCell = wsInventory[`L${r}`];
+
+        if (qtyCell) qtyCell.z = "#,##0.##";
+        if (minCell && r <= lastDataRow) minCell.z = "#,##0";
+        if (priceCell && r <= lastDataRow) priceCell.z = "$#,##0.00";
+        if (totalCell) totalCell.z = "$#,##0.00";
+      }
 
       const lowStockCount = items.filter(i => (Number(i.quantity) || 0) < (Number(i.minQty ?? 10) || 0)).length;
       const totalValue = items.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
@@ -917,10 +943,22 @@
       ];
 
       const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+      wsSummary["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }
+      ];
+      wsSummary["!rows"] = [
+        { hpt: 24 },
+        { hpt: 18 },
+        { hpt: 10 },
+        { hpt: 22 }
+      ];
       wsSummary["!cols"] = [
         { wch: 28 },
         { wch: 22 }
       ];
+      if (wsSummary["B5"]) wsSummary["B5"].z = "#,##0";
+      if (wsSummary["B6"]) wsSummary["B6"].z = "#,##0";
+      if (wsSummary["B7"]) wsSummary["B7"].z = "$#,##0.00";
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, wsInventory, "Inventory");
@@ -933,7 +971,7 @@
         type: 'inventory',
         action: 'Exported Excel',
         target: filename,
-        details: `Exported ${items.length} inventory item(s) to editable .xlsx spreadsheet (${catFilter} / ${subFilter})`
+        details: `Exported ${items.length} formatted inventory item(s) to ${filename} (${catFilter} / ${subFilter})`
       });
     };
 
@@ -1231,7 +1269,11 @@
         const userSnap = await getDoc(doc(db, 'users', cred.user.uid));
         await signOut(logVerifyAuth);
 
-        const matchedOwner = (cred.user.email || '').toLowerCase() === AUDIT_LOG_OWNER_EMAIL.trim().toLowerCase();
+        const enteredEmail = (cred.user.email || '').toLowerCase();
+        const matchedOwner = AUDIT_LOG_OWNER_EMAILS
+          .map(e => e.trim().toLowerCase())
+          .includes(enteredEmail);
+
         if (!userSnap.exists() || userSnap.data().approved !== true || !matchedOwner) {
           errorEl.textContent = 'Access denied: this audit log is restricted to the site owner.';
           errorEl.classList.remove('hidden');
@@ -1422,14 +1464,14 @@
             <td class="py-3.5 px-4 text-xs text-slate-300 border-r border-slate-700/80">${escapeHtml(item.supplier || '—')}</td>
             <td class="py-3.5 px-4 font-medium text-white">${escapeHtml(item.name)}</td>
             <td class="py-3.5 px-4">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <span class="inline-block max-w-[180px] leading-snug align-middle px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 ${escapeHtml(item.category)}
               </span>
             </td>
             <td class="py-3.5 px-4 text-slate-300 text-xs">${escapeHtml(item.subcategory || '—')}</td>
             <td class="py-3.5 px-4 text-right text-slate-300">$${price.toFixed(2)}</td>
             <td class="py-3.5 px-4 text-right">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${isLow ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30' : 'bg-blue-500/10 text-blue-300'}">
+              <span class="inline-block max-w-[220px] leading-snug align-middle px-2.5 py-1 rounded-lg text-xs font-semibold ${isLow ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}">
                 ${displayQtyText} ${isLow ? '• Low' : ''}
               </span>
             </td>
