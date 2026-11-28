@@ -27,7 +27,7 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #475569;
     }
-/*LOL SUPPPPPPPP */
+
     /* ==================== PRINT STYLES (MATCHING REFERENCE SHEET) ==================== */
     @media print {
       body {
@@ -828,18 +828,36 @@
       workbook.creator = 'BAP Inventory';
       workbook.created = now;
 
-      const thinBorder = {
-        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      // Cohesive color palette
+      const PALETTE = {
+        navy: 'FF0F172A',
+        royal: 'FF1E40AF',
+        royalMid: 'FF1D4ED8',
+        iceTint: 'FFEFF6FF',
+        slateTint: 'FFF8FAFC',
+        rowAlt: 'FFF1F5F9',
+        white: 'FFFFFFFF',
+        lowBg: 'FFFEF2F2',
+        lowText: 'FFB91C1C',
+        okText: 'FF1E40AF',
+        ink: 'FF0F172A',
+        muted: 'FF475569',
+        borderLight: 'FFCBD5E1',
+        borderDark: 'FF1E3A8A'
+      };
+
+      const gridBorder = {
+        top: { style: 'thin', color: { argb: PALETTE.borderLight } },
+        left: { style: 'thin', color: { argb: PALETTE.borderLight } },
+        bottom: { style: 'thin', color: { argb: PALETTE.borderLight } },
+        right: { style: 'thin', color: { argb: PALETTE.borderLight } }
       };
 
       const leftBlockBorder = {
-        top: { style: 'thin', color: { argb: 'FF1E3A8A' } },
-        left: { style: 'thin', color: { argb: 'FF1E3A8A' } },
-        bottom: { style: 'thin', color: { argb: 'FF1E3A8A' } },
-        right: { style: 'thin', color: { argb: 'FF1E3A8A' } }
+        top: { style: 'thin', color: { argb: PALETTE.borderDark } },
+        left: { style: 'thin', color: { argb: PALETTE.borderDark } },
+        bottom: { style: 'thin', color: { argb: PALETTE.borderDark } },
+        right: { style: 'thin', color: { argb: PALETTE.borderDark } }
       };
 
       // ==================== SHEET 1: INVENTORY ====================
@@ -862,41 +880,41 @@
         { key: 'totalValue', width: 18 }
       ];
 
-      // Row 1: Top Header Row
+      // Row 1: Top Header Row (E1:L1)
       ws.getRow(1).height = 32;
       ws.mergeCells('E1:L1');
       const titleCell = ws.getCell('E1');
       titleCell.value = 'Barry Ave Plating Co. — Inventory Report';
-      titleCell.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
-      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      titleCell.font = { name: 'Calibri', size: 15, bold: true, color: { argb: PALETTE.white } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
       titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
-      // Row 2: Filter & Date Row
+      // Row 2: Date & Filter Row (E2:L2)
       ws.getRow(2).height = 26;
       ws.mergeCells('E2:H2');
       const metaLeft = ws.getCell('E2');
       metaLeft.value = `Exported: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-      metaLeft.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF334155' } };
-      metaLeft.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      metaLeft.font = { name: 'Calibri', size: 10, italic: true, color: { argb: PALETTE.muted } };
+      metaLeft.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.slateTint } };
       metaLeft.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
       ws.mergeCells('I2:L2');
       const metaRight = ws.getCell('I2');
       metaRight.value = `Filter: ${catFilter}  |  ${subFilter}`;
-      metaRight.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E293B' } };
-      metaRight.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      metaRight.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
+      metaRight.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.slateTint } };
       metaRight.alignment = { vertical: 'middle', horizontal: 'right' };
 
-      // Row 3: Spacer / Summary Strip
+      // Row 3: Count Banner (E3:L3)
       ws.getRow(3).height = 24;
       ws.mergeCells('E3:L3');
       const spacerBanner = ws.getCell('E3');
       spacerBanner.value = `Total Line Items: ${items.length}`;
-      spacerBanner.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E3A8A' } };
-      spacerBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF6FF' } };
+      spacerBanner.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.royal } };
+      spacerBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.iceTint } };
       spacerBanner.alignment = { vertical: 'middle', horizontal: 'right' };
 
-      // Row 4: Table Headers (E4:L4 on right)
+      // Row 4: Column Headers (E4:L4)
       const headers = [
         'Item #',
         'Supplier',
@@ -916,9 +934,9 @@
       headers.forEach((text, i) => {
         const cell = headerRow.getCell(i + 1);
         cell.value = text;
-        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
-        cell.border = thinBorder;
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.white } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.royal } };
+        cell.border = gridBorder;
         cell.alignment = {
           vertical: 'middle',
           horizontal: [7, 8, 10, 11].includes(i) ? 'right' : ([5, 9].includes(i) ? 'center' : 'left'),
@@ -926,30 +944,30 @@
         };
       });
 
-      // Left-side rows 1–4 (Columns A–D): Larger text & colored fill
+      // Left-side rows 1–4 (Columns A–D): Uniform larger bold text & consistent navy/royal blue fill
       const leftSideLabels = [
         ['BAP', 'BARRY AVE', 'PLATING', 'CO.'],
         ['FACILITY', 'LOS ANGELES', 'CA', 'INVENTORY'],
-        ['SHEET', 'ACTIVE', 'STOCK', 'EXPORT'],
+        ['REPORT', 'ACTIVE', 'STOCK', 'EXPORT'],
         ['ITEM #', 'SUPPLIER', 'ITEM NAME', 'CATEGORY']
       ];
-      const leftRowFills = ['FF1E3A8A', 'FF1D4ED8', 'FF2563EB', 'FF172554'];
 
       for (let r = 1; r <= 4; r++) {
         const row = ws.getRow(r);
+        const fillArgb = r === 1 ? PALETTE.navy : (r === 4 ? PALETTE.royal : PALETTE.royalMid);
         for (let c = 1; c <= 4; c++) {
           const cell = row.getCell(c);
           cell.value = leftSideLabels[r - 1][c - 1];
           cell.font = {
             name: 'Calibri',
-            size: r === 1 ? 15 : 13,
+            size: r === 1 ? 14 : 12,
             bold: true,
-            color: { argb: 'FFFFFFFF' }
+            color: { argb: PALETTE.white }
           };
           cell.fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: leftRowFills[r - 1] }
+            fgColor: { argb: fillArgb }
           };
           cell.border = leftBlockBorder;
           cell.alignment = {
@@ -986,19 +1004,19 @@
         ];
 
         const rowBgArgb = isLow
-          ? 'FFFEF2F2'
-          : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+          ? PALETTE.lowBg
+          : (idx % 2 === 1 ? PALETTE.rowAlt : PALETTE.white);
 
         row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-          cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
+          cell.font = { name: 'Calibri', size: 10, color: { argb: PALETTE.ink } };
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBgArgb } };
-          cell.border = thinBorder;
+          cell.border = gridBorder;
           cell.alignment = { vertical: 'middle', wrapText: true };
 
           if (colNumber === 1) {
             cell.alignment.horizontal = 'center';
           } else if (colNumber === 3) {
-            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
           } else if (colNumber === 6) {
             cell.alignment.horizontal = 'center';
           } else if (colNumber === 8) {
@@ -1013,13 +1031,13 @@
               name: 'Calibri',
               size: 10,
               bold: true,
-              color: { argb: isLow ? 'FFB91C1C' : 'FF15803D' }
+              color: { argb: isLow ? PALETTE.lowText : PALETTE.okText }
             };
           } else if (colNumber === 11 || colNumber === 12) {
             cell.alignment.horizontal = 'right';
             cell.numFmt = '$#,##0.00';
             if (colNumber === 12) {
-              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
             }
           }
         });
@@ -1048,13 +1066,13 @@
       ];
 
       totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0F172A' } };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.ink } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.iceTint } };
         cell.border = {
-          top: { style: 'medium', color: { argb: 'FF1D4ED8' } },
-          bottom: { style: 'double', color: { argb: 'FF1D4ED8' } },
-          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+          top: { style: 'medium', color: { argb: PALETTE.royal } },
+          bottom: { style: 'double', color: { argb: PALETTE.royal } },
+          left: { style: 'thin', color: { argb: PALETTE.borderLight } },
+          right: { style: 'thin', color: { argb: PALETTE.borderLight } }
         };
         cell.alignment = { vertical: 'middle' };
 
@@ -1078,16 +1096,16 @@
       wsSummary.mergeCells('A1:B1');
       const sumTitle = wsSummary.getCell('A1');
       sumTitle.value = 'Barry Ave Plating Co. — Inventory Summary';
-      sumTitle.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
-      sumTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      sumTitle.font = { name: 'Calibri', size: 14, bold: true, color: { argb: PALETTE.white } };
+      sumTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
       sumTitle.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
       wsSummary.getRow(1).height = 28;
 
       wsSummary.mergeCells('A2:B2');
       const sumSub = wsSummary.getCell('A2');
       sumSub.value = `Generated: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-      sumSub.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF334155' } };
-      sumSub.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      sumSub.font = { name: 'Calibri', size: 10, italic: true, color: { argb: PALETTE.muted } };
+      sumSub.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.slateTint } };
       sumSub.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
       wsSummary.getRow(2).height = 20;
 
@@ -1098,9 +1116,9 @@
       ['Metric', 'Value'].forEach((label, idx) => {
         const c = sumHeader.getCell(idx + 1);
         c.value = label;
-        c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
-        c.border = thinBorder;
+        c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.white } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.royal } };
+        c.border = gridBorder;
         c.alignment = { vertical: 'middle', horizontal: idx === 1 ? 'right' : 'left' };
       });
 
@@ -1117,10 +1135,12 @@
         const c2 = r.getCell(2);
         c1.value = m.label;
         c2.value = m.value;
-        c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
-        c2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1D4ED8' } };
-        c1.border = thinBorder;
-        c2.border = thinBorder;
+        c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
+        c2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.royal } };
+        c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 1 ? PALETTE.rowAlt : PALETTE.white } };
+        c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: idx % 2 === 1 ? PALETTE.rowAlt : PALETTE.white } };
+        c1.border = gridBorder;
+        c2.border = gridBorder;
         c1.alignment = { vertical: 'middle', horizontal: 'left' };
         c2.alignment = { vertical: 'middle', horizontal: 'right' };
         c2.numFmt = m.numFmt;
@@ -2241,5 +2261,5 @@
     }
   </script>
 </body>
-//CREATED AND MAINTAINED BY: BRENNAN WATERS 2026
 </html>
+//CREATED AND MAINTAINED BY: BRENNAN WATERS 2026
