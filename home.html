@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BAP Inventory | Barry Ave Plating Co.</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
@@ -812,7 +811,7 @@
     }
 
     window.exportInventoryToExcel = async () => {
-      if (typeof XLSX === 'undefined') {
+      if (typeof ExcelJS === 'undefined') {
         alert("Excel export library failed to load. Please check your internet connection and try again.");
         return;
       }
@@ -828,150 +827,280 @@
       const catFilter = document.getElementById('filter-category')?.value || 'All Categories';
       const subFilter = document.getElementById('filter-subcategory')?.value || 'All Subcategories';
 
-      const rows = [
-        ["Barry Ave Plating Co. — Inventory Export"],
-        [`Exported: ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, "", "", "", "", `Filter: ${catFilter} / ${subFilter}`],
-        [],
-        [
-          "Item #",
-          "Supplier",
-          "Name",
-          "Category",
-          "Subcategory",
-          "Unit Type",
-          "Qty / Breakdown",
-          "Stock Qty",
-          "Min Qty",
-          "Stock Status",
-          "Unit Price ($)",
-          "Total Value ($)"
-        ]
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'BAP Inventory';
+      workbook.created = now;
+
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+      };
+
+      // ==================== SHEET 1: INVENTORY ====================
+      const ws = workbook.addWorksheet('Inventory', {
+        views: [{ state: 'frozen', ySplit: 4 }]
+      });
+
+      ws.columns = [
+        { key: 'itemNumber', width: 15 },
+        { key: 'supplier', width: 22 },
+        { key: 'name', width: 32 },
+        { key: 'category', width: 20 },
+        { key: 'subcategory', width: 22 },
+        { key: 'unitType', width: 13 },
+        { key: 'breakdown', width: 34 },
+        { key: 'stockQty', width: 13 },
+        { key: 'minQty', width: 11 },
+        { key: 'status', width: 15 },
+        { key: 'unitPrice', width: 15 },
+        { key: 'totalValue', width: 18 }
       ];
 
-      const headerRowNumber = 4;
-      const firstDataRow = headerRowNumber + 1;
+      // Row 1: Title Banner
+      ws.mergeCells('A1:L1');
+      const titleCell = ws.getCell('A1');
+      titleCell.value = 'Barry Ave Plating Co. — Inventory Report';
+      titleCell.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      ws.getRow(1).height = 30;
 
+      // Row 2: Export Metadata & Active Filter
+      ws.mergeCells('A2:F2');
+      const metaLeft = ws.getCell('A2');
+      metaLeft.value = `Exported: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      metaLeft.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF334155' } };
+      metaLeft.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      metaLeft.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+      ws.mergeCells('G2:L2');
+      const metaRight = ws.getCell('G2');
+      metaRight.value = `Filter: ${catFilter}  |  ${subFilter}`;
+      metaRight.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1E293B' } };
+      metaRight.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      metaRight.alignment = { vertical: 'middle', horizontal: 'right' };
+      ws.getRow(2).height = 20;
+
+      // Row 3: Spacer
+      ws.getRow(3).height = 8;
+
+      // Row 4: Table Headers
+      const headers = [
+        'Item #',
+        'Supplier',
+        'Name',
+        'Category',
+        'Subcategory',
+        'Unit Type',
+        'Qty / Breakdown',
+        'Stock Qty',
+        'Min Qty',
+        'Stock Status',
+        'Unit Price ($)',
+        'Total Value ($)'
+      ];
+      const headerRow = ws.getRow(4);
+      headerRow.height = 25;
+      headers.forEach((text, i) => {
+        const cell = headerRow.getCell(i + 1);
+        cell.value = text;
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+        cell.border = thinBorder;
+        cell.alignment = {
+          vertical: 'middle',
+          horizontal: [7, 8, 10, 11].includes(i) ? 'right' : ([5, 9].includes(i) ? 'center' : 'left'),
+          wrapText: true
+        };
+      });
+
+      const firstDataRow = 5;
       items.forEach((item, idx) => {
-        const excelRow = firstDataRow + idx;
+        const r = firstDataRow + idx;
         const qty = Number(item.quantity) || 0;
         const minQty = Number(item.minQty ?? 10) || 0;
         const price = Number(item.price) || 0;
+        const isLow = qty < minQty;
 
-        rows.push([
-          item.itemNumber || "",
-          item.supplier || "",
-          item.name || "",
-          item.category || "",
-          item.subcategory || "",
-          item.unitType || "Unit",
+        const row = ws.getRow(r);
+        row.height = 22;
+        row.values = [
+          item.itemNumber || '',
+          item.supplier || '',
+          item.name || '',
+          item.category || '',
+          item.subcategory || '',
+          item.unitType || 'Unit',
           formatItemQtyDisplay(item, true),
           qty,
           minQty,
-          { f: `IF(H${excelRow}<I${excelRow},"LOW STOCK","OK")` },
+          { formula: `IF(H${r}<I${r},"LOW STOCK","OK")`, result: isLow ? 'LOW STOCK' : 'OK' },
           price,
-          { f: `H${excelRow}*K${excelRow}` }
-        ]);
+          { formula: `H${r}*K${r}`, result: Number((qty * price).toFixed(2)) }
+        ];
+
+        const rowBgArgb = isLow
+          ? 'FFFEF2F2'
+          : (idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF');
+
+        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+          cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBgArgb } };
+          cell.border = thinBorder;
+          cell.alignment = { vertical: 'middle', wrapText: true };
+
+          if (colNumber === 1) {
+            cell.alignment.horizontal = 'center';
+          } else if (colNumber === 3) {
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+          } else if (colNumber === 6) {
+            cell.alignment.horizontal = 'center';
+          } else if (colNumber === 8) {
+            cell.alignment.horizontal = 'right';
+            cell.numFmt = '#,##0.##';
+          } else if (colNumber === 9) {
+            cell.alignment.horizontal = 'right';
+            cell.numFmt = '#,##0';
+          } else if (colNumber === 10) {
+            cell.alignment.horizontal = 'center';
+            cell.font = {
+              name: 'Calibri',
+              size: 10,
+              bold: true,
+              color: { argb: isLow ? 'FFB91C1C' : 'FF15803D' }
+            };
+          } else if (colNumber === 11 || colNumber === 12) {
+            cell.alignment.horizontal = 'right';
+            cell.numFmt = '$#,##0.00';
+            if (colNumber === 12) {
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+            }
+          }
+        });
       });
 
       const lastDataRow = firstDataRow + items.length - 1;
-      const totalRowNumber = lastDataRow + 1;
+      const totalRowIndex = lastDataRow + 1;
+      const totalQtySum = items.reduce((s, i) => s + (Number(i.quantity) || 0), 0);
+      const totalValueSum = items.reduce((s, i) => s + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
 
-      rows.push([
+      const totalRow = ws.getRow(totalRowIndex);
+      totalRow.height = 24;
+      totalRow.values = [
         `TOTAL (${items.length} items)`,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        { f: `SUM(H${firstDataRow}:H${lastDataRow})` },
-        "",
-        "",
-        "",
-        { f: `SUM(L${firstDataRow}:L${lastDataRow})` }
-      ]);
-
-      const wsInventory = XLSX.utils.aoa_to_sheet(rows);
-      wsInventory["!merges"] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } },
-        { s: { r: 1, c: 5 }, e: { r: 1, c: 11 } }
-      ];
-      wsInventory["!rows"] = [
-        { hpt: 24 },
-        { hpt: 18 },
-        { hpt: 10 },
-        { hpt: 22 }
-      ];
-      wsInventory["!cols"] = [
-        { wch: 14 },
-        { wch: 20 },
-        { wch: 30 },
-        { wch: 18 },
-        { wch: 20 },
-        { wch: 12 },
-        { wch: 32 },
-        { wch: 12 },
-        { wch: 10 },
-        { wch: 14 },
-        { wch: 15 },
-        { wch: 17 }
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        { formula: `SUM(H${firstDataRow}:H${lastDataRow})`, result: totalQtySum },
+        '',
+        '',
+        '',
+        { formula: `SUM(L${firstDataRow}:L${lastDataRow})`, result: Number(totalValueSum.toFixed(2)) }
       ];
 
-      for (let r = firstDataRow; r <= totalRowNumber; r++) {
-        const qtyCell = wsInventory[`H${r}`];
-        const minCell = wsInventory[`I${r}`];
-        const priceCell = wsInventory[`K${r}`];
-        const totalCell = wsInventory[`L${r}`];
+      totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+        cell.border = {
+          top: { style: 'medium', color: { argb: 'FF1D4ED8' } },
+          bottom: { style: 'double', color: { argb: 'FF1D4ED8' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        cell.alignment = { vertical: 'middle' };
 
-        if (qtyCell) qtyCell.z = "#,##0.##";
-        if (minCell && r <= lastDataRow) minCell.z = "#,##0";
-        if (priceCell && r <= lastDataRow) priceCell.z = "$#,##0.00";
-        if (totalCell) totalCell.z = "$#,##0.00";
-      }
+        if (colNumber === 8) {
+          cell.alignment.horizontal = 'right';
+          cell.numFmt = '#,##0.##';
+        } else if (colNumber === 12) {
+          cell.alignment.horizontal = 'right';
+          cell.numFmt = '$#,##0.00';
+        }
+      });
 
+      // ==================== SHEET 2: SUMMARY ====================
       const lowStockCount = items.filter(i => (Number(i.quantity) || 0) < (Number(i.minQty ?? 10) || 0)).length;
-      const totalValue = items.reduce((sum, i) => sum + ((Number(i.price) || 0) * (Number(i.quantity) || 0)), 0);
-
-      const summaryRows = [
-        ["Barry Ave Plating Co. — Inventory Summary"],
-        [`Generated: ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`],
-        [],
-        ["Metric", "Value"],
-        ["Exported Line Items", items.length],
-        ["Low Stock Items (< Min Qty)", lowStockCount],
-        ["Total Stock Value ($)", Number(totalValue.toFixed(2))]
+      const wsSummary = workbook.addWorksheet('Summary');
+      wsSummary.columns = [
+        { key: 'metric', width: 32 },
+        { key: 'value', width: 22 }
       ];
 
-      const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-      wsSummary["!merges"] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }
-      ];
-      wsSummary["!rows"] = [
-        { hpt: 24 },
-        { hpt: 18 },
-        { hpt: 10 },
-        { hpt: 22 }
-      ];
-      wsSummary["!cols"] = [
-        { wch: 28 },
-        { wch: 22 }
-      ];
-      if (wsSummary["B5"]) wsSummary["B5"].z = "#,##0";
-      if (wsSummary["B6"]) wsSummary["B6"].z = "#,##0";
-      if (wsSummary["B7"]) wsSummary["B7"].z = "$#,##0.00";
+      wsSummary.mergeCells('A1:B1');
+      const sumTitle = wsSummary.getCell('A1');
+      sumTitle.value = 'Barry Ave Plating Co. — Inventory Summary';
+      sumTitle.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
+      sumTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+      sumTitle.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      wsSummary.getRow(1).height = 28;
 
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, wsInventory, "Inventory");
-      XLSX.utils.book_append_sheet(wb, wsSummary, "Summary");
+      wsSummary.mergeCells('A2:B2');
+      const sumSub = wsSummary.getCell('A2');
+      sumSub.value = `Generated: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      sumSub.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF334155' } };
+      sumSub.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+      sumSub.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      wsSummary.getRow(2).height = 20;
 
+      wsSummary.getRow(3).height = 8;
+
+      const sumHeader = wsSummary.getRow(4);
+      sumHeader.height = 24;
+      ['Metric', 'Value'].forEach((label, idx) => {
+        const c = sumHeader.getCell(idx + 1);
+        c.value = label;
+        c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+        c.border = thinBorder;
+        c.alignment = { vertical: 'middle', horizontal: idx === 1 ? 'right' : 'left' };
+      });
+
+      const summaryMetrics = [
+        { label: 'Exported Line Items', value: items.length, numFmt: '#,##0' },
+        { label: 'Low Stock Items (< Min Qty)', value: lowStockCount, numFmt: '#,##0' },
+        { label: 'Total Stock Value ($)', value: Number(totalValueSum.toFixed(2)), numFmt: '$#,##0.00' }
+      ];
+
+      summaryMetrics.forEach((m, idx) => {
+        const r = wsSummary.getRow(5 + idx);
+        r.height = 22;
+        const c1 = r.getCell(1);
+        const c2 = r.getCell(2);
+        c1.value = m.label;
+        c2.value = m.value;
+        c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+        c2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1D4ED8' } };
+        c1.border = thinBorder;
+        c2.border = thinBorder;
+        c1.alignment = { vertical: 'middle', horizontal: 'left' };
+        c2.alignment = { vertical: 'middle', horizontal: 'right' };
+        c2.numFmt = m.numFmt;
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
       const filename = `BAP_Inventory_${dateStr}.xlsx`;
-      XLSX.writeFile(wb, filename);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
 
       await writeActivityLog({
         type: 'inventory',
         action: 'Exported Excel',
         target: filename,
-        details: `Exported ${items.length} formatted inventory item(s) to ${filename} (${catFilter} / ${subFilter})`
+        details: `Exported ${items.length} styled inventory item(s) to ${filename} (${catFilter} / ${subFilter})`
       });
     };
 
