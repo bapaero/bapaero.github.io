@@ -183,6 +183,9 @@
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 LIVE SYNC
               </span>
+              <span id="access-scope-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                SCOPED
+              </span>
             </div>
             <p class="text-[11px] text-slate-400 hidden sm:block">Barry Ave Plating Co. • Los Angeles, CA</p>
           </div>
@@ -194,6 +197,9 @@
           </button>
           <button id="nav-categories" onclick="switchView('categories')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
             Categories
+          </button>
+          <button id="nav-groups" onclick="switchView('groups')" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+            Groups &amp; Access
           </button>
         </nav>
 
@@ -210,11 +216,11 @@
       <!-- Stats Overview -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Total Line Items</p>
+          <p class="text-xs font-medium text-slate-400">Accessible Line Items</p>
           <p id="stat-total-items" class="text-2xl font-bold text-white mt-1">0</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Total Stock Value</p>
+          <p class="text-xs font-medium text-slate-400">Accessible Stock Value</p>
           <p id="stat-total-value" class="text-2xl font-bold text-blue-400 mt-1">$0.00</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -222,7 +228,7 @@
           <p id="stat-low-stock" class="text-2xl font-bold text-sky-400 mt-1">0</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Active Categories</p>
+          <p class="text-xs font-medium text-slate-400">Allowed Categories</p>
           <p id="stat-total-categories" class="text-2xl font-bold text-indigo-400 mt-1">0</p>
         </div>
       </div>
@@ -237,7 +243,7 @@
             </div>
             <select id="filter-category" onchange="onFilterCategoryChange()"
               class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500">
-              <option value="">All Categories</option>
+              <option value="">All Allowed Categories</option>
             </select>
             <select id="filter-subcategory" onchange="renderInventory()"
               class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500">
@@ -300,7 +306,7 @@
 
       <!-- ==================== CATEGORIES VIEW ==================== -->
       <div id="view-categories" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="space-y-6">
+        <div id="category-forms-column" class="space-y-6">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <h3 class="text-base font-semibold text-white mb-1">Add Category</h3>
             <p class="text-xs text-slate-400 mb-4">Create a primary inventory group (e.g., Chemicals, Anodes, Al Wire, PPE).</p>
@@ -330,15 +336,82 @@
           </div>
         </div>
 
-        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div id="categories-list-column" class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base font-semibold text-white">Category Structure</h3>
-              <p class="text-xs text-slate-400">Manage your plating facility categories and subcategories.</p>
+              <p id="categories-subtitle" class="text-xs text-slate-400">Manage your plating facility categories and subcategories.</p>
             </div>
           </div>
           <div id="categories-list" class="space-y-3">
             <p class="text-sm text-slate-500 py-6 text-center">Loading categories...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== OWNER GROUPS & USER PERMISSIONS VIEW ==================== -->
+      <div id="view-groups" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-lg font-bold text-white">User Category Groups &amp; Permissions</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                OWNER FULL CONTROL
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Create groups like <strong class="text-slate-200">Group 1</strong>, assign product categories to each group, and assign users to groups or direct categories.</p>
+          </div>
+          <button type="button" onclick="createNextNumberedGroup()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-900/30 transition shrink-0">
+            + Quick Add Next Group
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left: Create / Edit Category Group -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 id="group-form-title" class="text-base font-semibold text-white">Create Category Group</h4>
+              <button type="button" onclick="resetGroupForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
+            </div>
+            <form id="group-form" class="space-y-4">
+              <input type="hidden" id="group-edit-id" />
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Group Name *</label>
+                <input type="text" id="group-name-input" required placeholder="e.g., Group 1"
+                  class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Product Categories</label>
+                <div id="group-categories-checkboxes" class="space-y-2 max-h-56 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                  <p class="text-xs text-slate-500">Loading categories...</p>
+                </div>
+              </div>
+              <button type="submit" id="group-submit-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition">
+                Save Group
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Existing Groups -->
+          <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h4 class="text-base font-semibold text-white mb-1">Configured Groups</h4>
+            <p class="text-xs text-slate-400 mb-4">Each group controls which product categories its members can view and manage.</p>
+            <div id="groups-list" class="space-y-3">
+              <p class="text-sm text-slate-500 py-6 text-center">No groups created yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom: User Account Permissions & Group Assignment -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h4 class="text-base font-semibold text-white">User Access &amp; Category Assignments</h4>
+              <p class="text-xs text-slate-400">Approve accounts, assign users to groups (like Group 1), or grant direct category permissions.</p>
+            </div>
+          </div>
+          <div id="users-permissions-list" class="space-y-3">
+            <p class="text-sm text-slate-500 py-6 text-center">Loading users...</p>
           </div>
         </div>
       </div>
@@ -618,7 +691,7 @@
               <label class="block text-xs font-medium text-slate-300 mb-1">Category</label>
               <select id="print-category" onchange="onPrintCategoryChange()"
                 class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
-                <option value="">All Categories</option>
+                <option value="">All Allowed Categories</option>
               </select>
             </div>
             <div>
@@ -755,14 +828,20 @@
 
     let authMode = 'login';
     let currentUser = null;
+    let currentUserProfile = null;
+    let isOwnerUser = false;
     let sessionStartedAt = null;
     let lastLoggedSessionUid = null;
     let isAuditLogUnlocked = false;
     let inventoryItems = [];
     let categoriesData = [];
+    let categoryGroupsData = [];
+    let allUsersData = [];
     let activityLogs = [];
     let unsubscribeItems = null;
     let unsubscribeCategories = null;
+    let unsubscribeGroups = null;
+    let unsubscribeUsersList = null;
     let unsubscribeLogs = null;
     let unsubscribeUserDoc = null;
 
@@ -772,6 +851,76 @@
       { id: 'chemicals', name: 'Acids & Cleaners', subcategories: ['Alkaline Cleaners', 'Nitric Acid', 'Deoxidizers'] },
       { id: 'supplies', name: 'Shop & Rack Supplies', subcategories: ['Bags', 'Aluminum Wire', 'Titanium Racks', 'Masking Tape', 'PPE'] }
     ];
+
+    function checkIsOwner(user, profile) {
+      const email = (user?.email || profile?.email || '').toLowerCase();
+      const listed = AUDIT_LOG_OWNER_EMAILS.map(e => e.trim().toLowerCase()).includes(email);
+      return listed || profile?.role === 'owner';
+    }
+
+    function getAllowedCategoryNames() {
+      if (isOwnerUser) {
+        return categoriesData.map(c => c.name);
+      }
+      const allowedSet = new Set();
+      const assignedGroupIds = Array.isArray(currentUserProfile?.groupIds) ? currentUserProfile.groupIds : [];
+      assignedGroupIds.forEach(gid => {
+        const grp = categoryGroupsData.find(g => g.id === gid);
+        if (grp && Array.isArray(grp.categories)) {
+          grp.categories.forEach(catName => allowedSet.add(catName));
+        }
+      });
+      const directCats = Array.isArray(currentUserProfile?.directCategories) ? currentUserProfile.directCategories : [];
+      directCats.forEach(catName => allowedSet.add(catName));
+
+      return Array.from(allowedSet);
+    }
+
+    function getAccessibleCategories() {
+      const allowedNames = new Set(getAllowedCategoryNames());
+      return categoriesData.filter(c => allowedNames.has(c.name));
+    }
+
+    function getAccessibleInventoryItems() {
+      const allowedNames = new Set(getAllowedCategoryNames());
+      return inventoryItems.filter(item => allowedNames.has(item.category));
+    }
+
+    function updateAccessBadgeAndNav() {
+      const navGroups = document.getElementById('nav-groups');
+      const badge = document.getElementById('access-scope-badge');
+      if (!badge) return;
+
+      if (isOwnerUser) {
+        navGroups?.classList.remove('hidden');
+        badge.textContent = 'OWNER • FULL ACCESS';
+        badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30';
+      } else {
+        navGroups?.classList.add('hidden');
+        const activeGroups = categoryGroupsData
+          .filter(g => Array.isArray(currentUserProfile?.groupIds) && currentUserProfile.groupIds.includes(g.id))
+          .map(g => g.name);
+        const label = activeGroups.length > 0 ? activeGroups.join(', ') : 'NO GROUP ASSIGNED';
+        badge.textContent = label.toUpperCase();
+        badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      // Hide category creation/removal forms for non-owners while allowing viewing allowed categories
+      const catFormsCol = document.getElementById('category-forms-column');
+      const catListCol = document.getElementById('categories-list-column');
+      const catSubtitle = document.getElementById('categories-subtitle');
+      if (catFormsCol && catListCol) {
+        if (isOwnerUser) {
+          catFormsCol.classList.remove('hidden');
+          catListCol.className = 'lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5';
+          if (catSubtitle) catSubtitle.textContent = 'Manage your plating facility categories and subcategories.';
+        } else {
+          catFormsCol.classList.add('hidden');
+          catListCol.className = 'lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5';
+          if (catSubtitle) catSubtitle.textContent = 'Showing only the product categories assigned to your group/account.';
+        }
+      }
+    }
 
     async function writeActivityLog({ type, action, target, details, actorOverride = null }) {
       const actorEmail = actorOverride || currentUser?.email || auth.currentUser?.email || 'Unknown User';
@@ -795,8 +944,9 @@
       const search = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
       const catFilter = document.getElementById('filter-category')?.value || '';
       const subFilter = document.getElementById('filter-subcategory')?.value || '';
+      const allowedItems = getAccessibleInventoryItems();
 
-      return inventoryItems.filter(item => {
+      return allowedItems.filter(item => {
         const matchesSearch =
           (item.name || '').toLowerCase().includes(search) ||
           (item.itemNumber || '').toLowerCase().includes(search) ||
@@ -821,14 +971,13 @@
 
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
-      const catFilter = document.getElementById('filter-category')?.value || 'All Categories';
+      const catFilter = document.getElementById('filter-category')?.value || 'All Allowed Categories';
       const subFilter = document.getElementById('filter-subcategory')?.value || 'All Subcategories';
 
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'BAP Inventory';
       workbook.created = now;
 
-      // Cohesive color palette
       const PALETTE = {
         navy: 'FF0F172A',
         royal: 'FF1E40AF',
@@ -860,7 +1009,6 @@
         right: { style: 'thin', color: { argb: PALETTE.borderDark } }
       };
 
-      // ==================== SHEET 1: INVENTORY ====================
       const ws = workbook.addWorksheet('Inventory', {
         views: [{ state: 'frozen', ySplit: 4 }]
       });
@@ -880,7 +1028,6 @@
         { key: 'totalValue', width: 18 }
       ];
 
-      // Row 1: Top Header Row (E1:L1)
       ws.getRow(1).height = 32;
       ws.mergeCells('E1:L1');
       const titleCell = ws.getCell('E1');
@@ -889,7 +1036,6 @@
       titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
       titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
 
-      // Row 2: Date & Filter Row (E2:L2)
       ws.getRow(2).height = 26;
       ws.mergeCells('E2:H2');
       const metaLeft = ws.getCell('E2');
@@ -905,7 +1051,6 @@
       metaRight.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.slateTint } };
       metaRight.alignment = { vertical: 'middle', horizontal: 'right' };
 
-      // Row 3: Count Banner (E3:L3)
       ws.getRow(3).height = 24;
       ws.mergeCells('E3:L3');
       const spacerBanner = ws.getCell('E3');
@@ -914,7 +1059,6 @@
       spacerBanner.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.iceTint } };
       spacerBanner.alignment = { vertical: 'middle', horizontal: 'right' };
 
-      // Row 4: Column Headers (E4:L4)
       const headers = [
         'Item #',
         'Supplier',
@@ -944,7 +1088,6 @@
         };
       });
 
-      // Left-side rows 1–4 (Columns A–D): Uniform larger bold text & consistent navy/royal blue fill
       const leftSideLabels = [
         ['BAP', 'BARRY AVE', 'PLATING', 'CO.'],
         ['FACILITY', 'LOS ANGELES', 'CA', 'INVENTORY'],
@@ -1085,7 +1228,6 @@
         }
       });
 
-      // ==================== SHEET 2: SUMMARY ====================
       const lowStockCount = items.filter(i => (Number(i.quantity) || 0) < (Number(i.minQty ?? 10) || 0)).length;
       const wsSummary = workbook.addWorksheet('Summary');
       wsSummary.columns = [
@@ -1210,9 +1352,13 @@
         } else {
           const userCredential = await createUserWithEmailAndPassword(auth, email, password);
           const user = userCredential.user;
+          const isInitialOwner = AUDIT_LOG_OWNER_EMAILS.map(x => x.trim().toLowerCase()).includes((user.email || '').toLowerCase());
           await setDoc(doc(db, 'users', user.uid), {
             email: user.email,
-            approved: false,
+            approved: isInitialOwner,
+            role: isInitialOwner ? 'owner' : 'member',
+            groupIds: [],
+            directCategories: [],
             createdAt: new Date().toISOString()
           });
         }
@@ -1240,12 +1386,16 @@
       }
       if (unsubscribeItems) { unsubscribeItems(); unsubscribeItems = null; }
       if (unsubscribeCategories) { unsubscribeCategories(); unsubscribeCategories = null; }
+      if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
+      if (unsubscribeUsersList) { unsubscribeUsersList(); unsubscribeUsersList = null; }
       if (unsubscribeLogs) { unsubscribeLogs(); unsubscribeLogs = null; }
       if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
       isAuditLogUnlocked = false;
       lastLoggedSessionUid = null;
       sessionStartedAt = null;
       currentUser = null;
+      currentUserProfile = null;
+      isOwnerUser = false;
       await signOut(auth);
     };
 
@@ -1259,23 +1409,34 @@
         const userDocRef = doc(db, 'users', user.uid);
         if (unsubscribeUserDoc) unsubscribeUserDoc();
         unsubscribeUserDoc = onSnapshot(userDocRef, async (docSnap) => {
+          const isInitialOwner = AUDIT_LOG_OWNER_EMAILS.map(x => x.trim().toLowerCase()).includes((user.email || '').toLowerCase());
           if (!docSnap.exists()) {
             await setDoc(userDocRef, {
               email: user.email,
-              approved: false,
+              approved: isInitialOwner,
+              role: isInitialOwner ? 'owner' : 'member',
+              groupIds: [],
+              directCategories: [],
               createdAt: new Date().toISOString()
             });
-            showPendingScreen(user.email);
-            return;
+            if (!isInitialOwner) {
+              showPendingScreen(user.email);
+              return;
+            }
           }
 
-          const userData = docSnap.data();
-          if (userData.approved === true) {
+          const userData = docSnap.exists() ? docSnap.data() : {};
+          currentUserProfile = userData;
+          isOwnerUser = checkIsOwner(user, userData);
+
+          if (userData.approved === true || isOwnerUser) {
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             document.getElementById('user-email-display').textContent = user.email;
             updateActiveSessionBanner();
             startRealtimeListeners();
+            updateAccessBadgeAndNav();
+            refreshScopedViews();
 
             if (lastLoggedSessionUid !== user.uid) {
               lastLoggedSessionUid = user.uid;
@@ -1294,10 +1455,14 @@
       } else {
         if (unsubscribeItems) { unsubscribeItems(); unsubscribeItems = null; }
         if (unsubscribeCategories) { unsubscribeCategories(); unsubscribeCategories = null; }
+        if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
+        if (unsubscribeUsersList) { unsubscribeUsersList(); unsubscribeUsersList = null; }
         if (unsubscribeLogs) { unsubscribeLogs(); unsubscribeLogs = null; }
         if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
         isAuditLogUnlocked = false;
         currentUser = null;
+        currentUserProfile = null;
+        isOwnerUser = false;
         sessionStartedAt = null;
         lastLoggedSessionUid = null;
         document.getElementById('app-screen').classList.add('hidden');
@@ -1327,16 +1492,29 @@
       }
     }
 
+    function refreshScopedViews() {
+      updateAccessBadgeAndNav();
+      populateCategoryDropdowns();
+      renderGroupCategoryCheckboxes();
+      renderGroupsList();
+      renderUsersPermissionsList();
+      renderCategoriesView();
+      renderInventory();
+      updateStats();
+    }
+
     function startRealtimeListeners() {
       if (!unsubscribeCategories) {
         const catRef = collection(db, 'categories');
         unsubscribeCategories = onSnapshot(catRef, async (snapshot) => {
           if (snapshot.empty) {
-            for (const cat of defaultCategories) {
-              await setDoc(doc(db, 'categories', cat.id), {
-                name: cat.name,
-                subcategories: cat.subcategories
-              });
+            if (isOwnerUser) {
+              for (const cat of defaultCategories) {
+                await setDoc(doc(db, 'categories', cat.id), {
+                  name: cat.name,
+                  subcategories: cat.subcategories
+                });
+              }
             }
             return;
           }
@@ -1346,9 +1524,41 @@
             ...docSnap.data()
           })).sort((a, b) => a.name.localeCompare(b.name));
 
-          populateCategoryDropdowns();
-          renderCategoriesView();
-          updateStats();
+          refreshScopedViews();
+        });
+      }
+
+      if (!unsubscribeGroups) {
+        const groupsRef = collection(db, 'categoryGroups');
+        unsubscribeGroups = onSnapshot(groupsRef, async (snapshot) => {
+          if (snapshot.empty && isOwnerUser && categoriesData.length > 0) {
+            await setDoc(doc(db, 'categoryGroups', 'group-1'), {
+              name: 'Group 1',
+              categories: [categoriesData[0].name],
+              createdAt: new Date().toISOString()
+            });
+            return;
+          }
+
+          categoryGroupsData = snapshot.docs.map(docSnap => ({
+            id: docSnap.id,
+            ...docSnap.data()
+          })).sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true }));
+
+          refreshScopedViews();
+        });
+      }
+
+      if (isOwnerUser && !unsubscribeUsersList) {
+        const usersRef = collection(db, 'users');
+        unsubscribeUsersList = onSnapshot(usersRef, (snapshot) => {
+          allUsersData = snapshot.docs.map(docSnap => ({
+            id: docSnap.id,
+            ...docSnap.data()
+          })).sort((a, b) => (a.email || '').localeCompare(b.email || ''));
+
+          renderUsersPermissionsList();
+          renderGroupsList();
         });
       }
 
@@ -1380,9 +1590,15 @@
     window.switchView = (view) => {
       const invView = document.getElementById('view-inventory');
       const catView = document.getElementById('view-categories');
+      const groupsView = document.getElementById('view-groups');
       const logsView = document.getElementById('view-logs');
       const navInv = document.getElementById('nav-inventory');
       const navCat = document.getElementById('nav-categories');
+      const navGroups = document.getElementById('nav-groups');
+
+      if (view === 'groups' && !isOwnerUser) {
+        view = 'inventory';
+      }
 
       if (view === 'logs' && !isAuditLogUnlocked) {
         openLogAuthModal();
@@ -1391,10 +1607,14 @@
 
       invView.classList.add('hidden');
       catView.classList.add('hidden');
+      groupsView.classList.add('hidden');
       logsView.classList.add('hidden');
 
       navInv.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
       navCat.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
+      if (navGroups) {
+        navGroups.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
+      }
 
       if (view === 'inventory') {
         invView.classList.remove('hidden');
@@ -1402,12 +1622,328 @@
       } else if (view === 'categories') {
         catView.classList.remove('hidden');
         navCat.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
+      } else if (view === 'groups') {
+        groupsView.classList.remove('hidden');
+        if (navGroups) {
+          navGroups.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
+        }
+        refreshScopedViews();
       } else if (view === 'logs') {
         logsView.classList.remove('hidden');
         updateActiveSessionBanner();
         renderLogsView();
       }
     };
+
+    // ==================== GROUPS & USER PERMISSIONS LOGIC ====================
+    function renderGroupCategoryCheckboxes(selectedCategories = []) {
+      const box = document.getElementById('group-categories-checkboxes');
+      if (!box) return;
+      if (categoriesData.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-500">Create product categories first.</p>`;
+        return;
+      }
+      const selectedSet = new Set(selectedCategories);
+      box.innerHTML = categoriesData.map(cat => `
+        <label class="flex items-center gap-2.5 cursor-pointer py-1">
+          <input type="checkbox" name="group-cat-cb" value="${escapeHtml(cat.name)}" ${selectedSet.has(cat.name) ? 'checked' : ''}
+            class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-blue-500" />
+          <span class="text-xs text-slate-200 font-medium">${escapeHtml(cat.name)}</span>
+        </label>
+      `).join('');
+    }
+
+    window.resetGroupForm = () => {
+      document.getElementById('group-edit-id').value = '';
+      document.getElementById('group-name-input').value = '';
+      document.getElementById('group-form-title').textContent = 'Create Category Group';
+      document.getElementById('group-submit-btn').textContent = 'Save Group';
+      renderGroupCategoryCheckboxes([]);
+    };
+
+    window.editCategoryGroup = (groupId) => {
+      const grp = categoryGroupsData.find(g => g.id === groupId);
+      if (!grp) return;
+      document.getElementById('group-edit-id').value = grp.id;
+      document.getElementById('group-name-input').value = grp.name || '';
+      document.getElementById('group-form-title').textContent = `Edit ${grp.name}`;
+      document.getElementById('group-submit-btn').textContent = 'Update Group';
+      renderGroupCategoryCheckboxes(grp.categories || []);
+    };
+
+    window.createNextNumberedGroup = async () => {
+      if (!isOwnerUser) return;
+      let num = 1;
+      const existingNames = new Set(categoryGroupsData.map(g => (g.name || '').trim().toLowerCase()));
+      while (existingNames.has(`group ${num}`)) {
+        num += 1;
+      }
+      const newName = `Group ${num}`;
+      await addDoc(collection(db, 'categoryGroups'), {
+        name: newName,
+        categories: [],
+        createdAt: new Date().toISOString()
+      });
+      await writeActivityLog({
+        type: 'category',
+        action: 'Group Created',
+        target: newName,
+        details: `Created user category group "${newName}"`
+      });
+    };
+
+    document.getElementById('group-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isOwnerUser) return;
+      const editId = document.getElementById('group-edit-id').value.trim();
+      const name = document.getElementById('group-name-input').value.trim();
+      if (!name) return;
+
+      const checkedCats = Array.from(document.querySelectorAll('input[name="group-cat-cb"]:checked'))
+        .map(cb => cb.value);
+
+      if (editId) {
+        await updateDoc(doc(db, 'categoryGroups', editId), {
+          name,
+          categories: checkedCats,
+          updatedAt: new Date().toISOString()
+        });
+        await writeActivityLog({
+          type: 'category',
+          action: 'Group Updated',
+          target: name,
+          details: `Updated categories for "${name}": ${checkedCats.length > 0 ? checkedCats.join(', ') : 'None'}`
+        });
+      } else {
+        await addDoc(collection(db, 'categoryGroups'), {
+          name,
+          categories: checkedCats,
+          createdAt: new Date().toISOString()
+        });
+        await writeActivityLog({
+          type: 'category',
+          action: 'Group Created',
+          target: name,
+          details: `Created "${name}" with categories: ${checkedCats.length > 0 ? checkedCats.join(', ') : 'None'}`
+        });
+      }
+
+      resetGroupForm();
+    });
+
+    window.deleteCategoryGroup = async (groupId) => {
+      if (!isOwnerUser) return;
+      const grp = categoryGroupsData.find(g => g.id === groupId);
+      if (!confirm(`Delete "${grp?.name || 'this group'}"? Users assigned to it will lose access from this group.`)) return;
+
+      await deleteDoc(doc(db, 'categoryGroups', groupId));
+
+      // Clean up groupId from users
+      const batch = writeBatch(db);
+      allUsersData.forEach(u => {
+        if (Array.isArray(u.groupIds) && u.groupIds.includes(groupId)) {
+          batch.update(doc(db, 'users', u.id), {
+            groupIds: u.groupIds.filter(id => id !== groupId)
+          });
+        }
+      });
+      await batch.commit();
+
+      await writeActivityLog({
+        type: 'category',
+        action: 'Group Deleted',
+        target: grp?.name || groupId,
+        details: `Deleted group "${grp?.name || groupId}"`
+      });
+    };
+
+    function renderGroupsList() {
+      const container = document.getElementById('groups-list');
+      if (!container) return;
+      if (categoryGroupsData.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">No groups created yet. Add "Group 1" on the left.</p>`;
+        return;
+      }
+
+      container.innerHTML = categoryGroupsData.map(grp => {
+        const assignedUsers = allUsersData.filter(u => Array.isArray(u.groupIds) && u.groupIds.includes(grp.id));
+        const cats = Array.isArray(grp.categories) ? grp.categories : [];
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-white text-sm">${escapeHtml(grp.name)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    ${cats.length} categor${cats.length === 1 ? 'y' : 'ies'}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-300 border border-slate-700">
+                    ${assignedUsers.length} user${assignedUsers.length === 1 ? '' : 's'}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="editCategoryGroup('${grp.id}')" class="text-xs font-medium text-blue-400 hover:text-blue-300">Edit</button>
+                <button type="button" onclick="deleteCategoryGroup('${grp.id}')" class="text-xs font-medium text-rose-400 hover:text-rose-300">Delete</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Allowed Categories</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${cats.length > 0
+                  ? cats.map(c => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-blue-500/10 text-blue-300 border border-blue-500/20">${escapeHtml(c)}</span>`).join('')
+                  : `<span class="text-xs text-slate-500 italic">No categories assigned yet</span>`
+                }
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Members</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${assignedUsers.length > 0
+                  ? assignedUsers.map(u => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-slate-900 text-slate-300 border border-slate-800">${escapeHtml(u.email)}</span>`).join('')
+                  : `<span class="text-xs text-slate-500 italic">No users assigned to this group</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleUserApproved = async (uid, currentApproved) => {
+      if (!isOwnerUser) return;
+      const targetUser = allUsersData.find(u => u.id === uid);
+      await updateDoc(doc(db, 'users', uid), { approved: !currentApproved });
+      await writeActivityLog({
+        type: 'auth',
+        action: !currentApproved ? 'User Approved' : 'User Suspended',
+        target: targetUser?.email || uid,
+        details: `${!currentApproved ? 'Approved' : 'Revoked approval for'} ${targetUser?.email || uid}`
+      });
+    };
+
+    window.toggleUserGroupAssignment = async (uid, groupId) => {
+      if (!isOwnerUser) return;
+      const targetUser = allUsersData.find(u => u.id === uid);
+      if (!targetUser) return;
+      const currentGroups = Array.isArray(targetUser.groupIds) ? [...targetUser.groupIds] : [];
+      const exists = currentGroups.includes(groupId);
+      const nextGroups = exists ? currentGroups.filter(id => id !== groupId) : [...currentGroups, groupId];
+
+      await updateDoc(doc(db, 'users', uid), { groupIds: nextGroups });
+      const grp = categoryGroupsData.find(g => g.id === groupId);
+      await writeActivityLog({
+        type: 'category',
+        action: exists ? 'Removed From Group' : 'Assigned To Group',
+        target: targetUser.email,
+        details: `${exists ? 'Removed' : 'Assigned'} ${targetUser.email} ${exists ? 'from' : 'to'} "${grp?.name || groupId}"`
+      });
+    };
+
+    window.toggleUserDirectCategory = async (uid, catName) => {
+      if (!isOwnerUser) return;
+      const targetUser = allUsersData.find(u => u.id === uid);
+      if (!targetUser) return;
+      const currentDirect = Array.isArray(targetUser.directCategories) ? [...targetUser.directCategories] : [];
+      const exists = currentDirect.includes(catName);
+      const nextDirect = exists ? currentDirect.filter(c => c !== catName) : [...currentDirect, catName];
+
+      await updateDoc(doc(db, 'users', uid), { directCategories: nextDirect });
+      await writeActivityLog({
+        type: 'category',
+        action: 'Direct Category Permission',
+        target: targetUser.email,
+        details: `${exists ? 'Revoked' : 'Granted'} direct access to "${catName}" for ${targetUser.email}`
+      });
+    };
+
+    function renderUsersPermissionsList() {
+      const container = document.getElementById('users-permissions-list');
+      if (!container || !isOwnerUser) return;
+
+      if (allUsersData.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">No registered users found.</p>`;
+        return;
+      }
+
+      container.innerHTML = allUsersData.map(u => {
+        const userIsOwner = checkIsOwner({ email: u.email }, u);
+        const userGroups = Array.isArray(u.groupIds) ? u.groupIds : [];
+        const userDirectCats = Array.isArray(u.directCategories) ? u.directCategories : [];
+        const isApproved = u.approved === true || userIsOwner;
+
+        // Compute effective categories for display
+        const effectiveCats = new Set(userDirectCats);
+        userGroups.forEach(gid => {
+          const grp = categoryGroupsData.find(g => g.id === gid);
+          if (grp && Array.isArray(grp.categories)) {
+            grp.categories.forEach(c => effectiveCats.add(c));
+          }
+        });
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-white text-sm">${escapeHtml(u.email || 'Unknown')}</span>
+                ${userIsOwner
+                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/20 text-blue-300 border border-blue-500/30">OWNER (ALL ACCESS)</span>`
+                  : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isApproved ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">${isApproved ? 'APPROVED' : 'PENDING'}</span>`
+                }
+              </div>
+
+              ${!userIsOwner ? `
+                <button type="button" onclick="toggleUserApproved('${u.id}', ${isApproved})"
+                  class="px-3 py-1 rounded-lg text-xs font-medium border transition ${isApproved ? 'bg-slate-900 hover:bg-rose-500/10 text-slate-300 hover:text-rose-300 border-slate-700' : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-500'}">
+                  ${isApproved ? 'Revoke Approval' : 'Approve Account'}
+                </button>
+              ` : ''}
+            </div>
+
+            ${!userIsOwner ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Assign Groups</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${categoryGroupsData.length > 0 ? categoryGroupsData.map(grp => {
+                      const active = userGroups.includes(grp.id);
+                      return `
+                        <button type="button" onclick="toggleUserGroupAssignment('${u.id}', '${grp.id}')"
+                          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${active ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
+                          ${active ? '✓ ' : ''}${escapeHtml(grp.name)}
+                        </button>
+                      `;
+                    }).join('') : `<span class="text-xs text-slate-500 italic">No groups available</span>`}
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Direct Category Overrides</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${categoriesData.map(cat => {
+                      const active = userDirectCats.includes(cat.name);
+                      return `
+                        <button type="button" onclick="toggleUserDirectCategory('${u.id}', '${escapeHtml(cat.name)}')"
+                          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${active ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
+                          ${active ? '✓ ' : ''}${escapeHtml(cat.name)}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-400 pt-1 border-t border-slate-900">
+                Effective Access: <span class="text-blue-300 font-medium">${effectiveCats.size > 0 ? Array.from(effectiveCats).join(', ') : 'None (no categories assigned)'}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
 
     window.handleSecretLogSpotClick = () => {
       const logsView = document.getElementById('view-logs');
@@ -1584,14 +2120,16 @@
     };
 
     function updateStats() {
-      const totalItems = inventoryItems.length;
-      const totalValue = inventoryItems.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
-      const lowStock = inventoryItems.filter(item => Number(item.quantity) < Number(item.minQty ?? 10)).length;
+      const accessibleItems = getAccessibleInventoryItems();
+      const accessibleCategories = getAccessibleCategories();
+      const totalItems = accessibleItems.length;
+      const totalValue = accessibleItems.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+      const lowStock = accessibleItems.filter(item => Number(item.quantity) < Number(item.minQty ?? 10)).length;
 
       document.getElementById('stat-total-items').textContent = totalItems;
       document.getElementById('stat-total-value').textContent = '$' + totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('stat-low-stock').textContent = lowStock;
-      document.getElementById('stat-total-categories').textContent = categoriesData.length;
+      document.getElementById('stat-total-categories').textContent = accessibleCategories.length;
     }
 
     function formatItemQtyDisplay(item, compact = false) {
@@ -1620,6 +2158,7 @@
       const filtered = getCurrentFilteredInventoryItems();
       const catFilter = document.getElementById('filter-category').value;
       const subFilter = document.getElementById('filter-subcategory').value;
+      const accessibleCategories = getAccessibleCategories();
 
       const groupBanner = document.getElementById('inventory-group-banner');
       if (subFilter) {
@@ -1627,15 +2166,16 @@
       } else if (catFilter) {
         groupBanner.textContent = catFilter.toUpperCase();
       } else {
-        groupBanner.textContent = 'ALL INVENTORY';
+        groupBanner.textContent = isOwnerUser ? 'ALL INVENTORY' : 'ALLOWED INVENTORY';
       }
 
       if (filtered.length === 0) {
+        const emptyMsg = accessibleCategories.length === 0
+          ? `No categories are currently assigned to your account. Ask the owner to assign you to a group (such as <strong>Group 1</strong>).`
+          : `No inventory items found. Click <span class="text-blue-400 font-medium">+ Add Item</span> to add stock.`;
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="py-12 text-center text-slate-500">
-              No inventory items found. Click <span class="text-blue-400 font-medium">+ Add Item</span> to add stock.
-            </td>
+            <td colspan="10" class="py-12 text-center text-slate-500">${emptyMsg}</td>
           </tr>
         `;
         return;
@@ -1681,10 +2221,11 @@
       const printCat = document.getElementById('print-category');
       const currentMainCat = document.getElementById('filter-category').value;
       const currentMainSub = document.getElementById('filter-subcategory').value;
+      const allowedCats = getAccessibleCategories();
 
-      const optionsHtml = categoriesData.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-      printCat.innerHTML = `<option value="">All Categories</option>` + optionsHtml;
-      printCat.value = currentMainCat;
+      const optionsHtml = allowedCats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      printCat.innerHTML = `<option value="">All Allowed Categories</option>` + optionsHtml;
+      printCat.value = allowedCats.some(c => c.name === currentMainCat) ? currentMainCat : '';
 
       onPrintCategoryChange(currentMainSub);
       document.getElementById('print-modal').classList.remove('hidden');
@@ -1698,7 +2239,7 @@
       const selectedCatName = document.getElementById('print-category').value;
       const printSub = document.getElementById('print-subcategory');
 
-      const catObj = categoriesData.find(c => c.name === selectedCatName);
+      const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
       const subs = catObj && catObj.subcategories ? catObj.subcategories : [];
 
       printSub.innerHTML = `<option value="">All Subcategories</option>` + 
@@ -1721,7 +2262,7 @@
       const sub = document.getElementById('print-subcategory').value;
       const lowOnly = document.getElementById('print-low-stock-only').checked;
 
-      return inventoryItems.filter(item => {
+      return getAccessibleInventoryItems().filter(item => {
         const matchesCat = !cat || item.category === cat;
         const matchesSub = !sub || item.subcategory === sub;
         const matchesLow = !lowOnly || Number(item.quantity) < Number(item.minQty || 10);
@@ -1756,7 +2297,7 @@
       const now = new Date();
       document.getElementById('print-meta-date').textContent = `Generated: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
       
-      let filterLabel = cat ? `Category: ${cat}` : 'All Categories';
+      let filterLabel = cat ? `Category: ${cat}` : 'All Allowed Categories';
       if (sub) filterLabel += ` > ${sub}`;
       if (lowOnly) filterLabel += ' (Low Stock Only)';
       document.getElementById('print-meta-filter').textContent = filterLabel;
@@ -1854,17 +2395,20 @@
       const modalCat = document.getElementById('item-category');
       const parentCat = document.getElementById('parent-category-select');
 
+      const allowedCats = getAccessibleCategories();
       const currentFilterVal = filterCat.value;
       const currentModalVal = modalCat.value;
 
-      const optionsHtml = categoriesData.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      const optionsHtml = allowedCats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
 
-      filterCat.innerHTML = `<option value="">All Categories</option>` + optionsHtml;
+      filterCat.innerHTML = `<option value="">All Allowed Categories</option>` + optionsHtml;
       modalCat.innerHTML = `<option value="">Select category...</option>` + optionsHtml;
-      parentCat.innerHTML = `<option value="">Select parent category...</option>` + categoriesData.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      if (parentCat) {
+        parentCat.innerHTML = `<option value="">Select parent category...</option>` + categoriesData.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      }
 
-      filterCat.value = currentFilterVal;
-      modalCat.value = currentModalVal;
+      filterCat.value = allowedCats.some(c => c.name === currentFilterVal) ? currentFilterVal : '';
+      modalCat.value = allowedCats.some(c => c.name === currentModalVal) ? currentModalVal : '';
       onFilterCategoryChange();
     }
 
@@ -1873,7 +2417,7 @@
       const subFilter = document.getElementById('filter-subcategory');
       const currentSub = subFilter.value;
 
-      const catObj = categoriesData.find(c => c.name === selectedCatName);
+      const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
       const subs = catObj && catObj.subcategories ? catObj.subcategories : [];
 
       subFilter.innerHTML = `<option value="">All Subcategories</option>` + 
@@ -1889,7 +2433,7 @@
       const selectedCatName = document.getElementById('item-category').value;
       const modalSub = document.getElementById('item-subcategory');
 
-      const catObj = categoriesData.find(c => c.name === selectedCatName);
+      const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
       const subs = catObj && catObj.subcategories ? catObj.subcategories : [];
 
       if (subs.length === 0) {
@@ -1974,6 +2518,7 @@
 
     document.getElementById('add-category-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isOwnerUser) return;
       const input = document.getElementById('new-category-name');
       const name = input.value.trim();
       if (!name) return;
@@ -2001,6 +2546,7 @@
 
     document.getElementById('add-subcategory-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isOwnerUser) return;
       const catId = document.getElementById('parent-category-select').value;
       const input = document.getElementById('new-subcategory-name');
       const subName = input.value.trim();
@@ -2030,6 +2576,7 @@
     });
 
     window.deleteCategory = async (catId) => {
+      if (!isOwnerUser) return;
       const catObj = categoriesData.find(c => c.id === catId);
       if (!confirm("Delete this category?")) return;
       await deleteDoc(doc(db, 'categories', catId));
@@ -2043,6 +2590,7 @@
     };
 
     window.deleteSubcategory = async (catId, subName) => {
+      if (!isOwnerUser) return;
       const catObj = categoriesData.find(c => c.id === catId);
       if (!catObj) return;
       const updated = (catObj.subcategories || []).filter(s => s !== subName);
@@ -2060,23 +2608,24 @@
 
     function renderCategoriesView() {
       const container = document.getElementById('categories-list');
-      if (categoriesData.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">No categories added yet.</p>`;
+      const visibleCats = getAccessibleCategories();
+      if (visibleCats.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">${isOwnerUser ? 'No categories added yet.' : 'No categories assigned to your group or account yet.'}</p>`;
         return;
       }
 
-      container.innerHTML = categoriesData.map(cat => `
+      container.innerHTML = visibleCats.map(cat => `
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
           <div class="flex items-center justify-between mb-2">
             <span class="font-semibold text-white text-sm">${escapeHtml(cat.name)}</span>
-            <button onclick="deleteCategory('${cat.id}')" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
+            ${isOwnerUser ? `<button onclick="deleteCategory('${cat.id}')" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>` : ''}
           </div>
           <div class="flex flex-wrap gap-2 mt-2">
             ${(cat.subcategories && cat.subcategories.length > 0) 
               ? cat.subcategories.map(sub => `
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-900 text-slate-300 border border-slate-800">
                   ${escapeHtml(sub)}
-                  <button onclick="deleteSubcategory('${cat.id}', '${escapeHtml(sub)}')" class="text-slate-500 hover:text-rose-400 font-bold">&times;</button>
+                  ${isOwnerUser ? `<button onclick="deleteSubcategory('${cat.id}', '${escapeHtml(sub)}')" class="text-slate-500 hover:text-rose-400 font-bold">&times;</button>` : ''}
                 </span>
               `).join('')
               : `<span class="text-xs text-slate-500 italic">No subcategories yet</span>`
@@ -2087,6 +2636,12 @@
     }
 
     window.openItemModal = (id = null) => {
+      const allowedCats = getAccessibleCategories();
+      if (allowedCats.length === 0) {
+        alert("You do not have permission for any product categories yet. Ask the owner to assign you to a group.");
+        return;
+      }
+
       const modal = document.getElementById('item-modal');
       const title = document.getElementById('modal-title');
       document.getElementById('item-form').reset();
@@ -2097,9 +2652,10 @@
       document.getElementById('item-rolls').value = '';
       document.getElementById('item-lbs-per-roll').value = '';
       document.getElementById('item-min-qty').value = '10';
+      populateCategoryDropdowns();
 
       if (id) {
-        const item = inventoryItems.find(i => i.id === id);
+        const item = getAccessibleInventoryItems().find(i => i.id === id);
         if (item) {
           title.textContent = "Edit Inventory Item";
           document.getElementById('item-id').value = item.id;
@@ -2168,6 +2724,12 @@
       e.preventDefault();
       const id = document.getElementById('item-id').value;
       const unitType = document.getElementById('item-unit-type').value;
+      const chosenCategory = document.getElementById('item-category').value;
+
+      if (!getAllowedCategoryNames().includes(chosenCategory)) {
+        alert("You do not have permission to assign items to this category.");
+        return;
+      }
 
       let quantity = 0;
       let cases = null;
@@ -2193,7 +2755,7 @@
         itemNumber: document.getElementById('item-number').value.trim(),
         supplier: document.getElementById('item-supplier').value.trim(),
         name: document.getElementById('item-name').value.trim(),
-        category: document.getElementById('item-category').value,
+        category: chosenCategory,
         subcategory: document.getElementById('item-subcategory').value,
         unitType: unitType,
         price: parseFloat(document.getElementById('item-price').value),
@@ -2209,7 +2771,7 @@
 
       try {
         if (id) {
-          const existingItem = inventoryItems.find(i => i.id === id) || {};
+          const existingItem = getAccessibleInventoryItems().find(i => i.id === id) || {};
           await updateDoc(doc(db, 'inventory', id), itemPayload);
           await writeActivityLog({
             type: 'inventory',
@@ -2233,7 +2795,11 @@
     });
 
     window.deleteItem = async (id) => {
-      const targetItem = inventoryItems.find(i => i.id === id);
+      const targetItem = getAccessibleInventoryItems().find(i => i.id === id);
+      if (!targetItem) {
+        alert("You do not have permission to delete this item.");
+        return;
+      }
       if (!confirm("Are you sure you want to delete this item?")) return;
       try {
         await deleteDoc(doc(db, 'inventory', id));
@@ -2262,4 +2828,3 @@
   </script>
 </body>
 </html>
-//CREATED AND MAINTAINED BY: BRENNAN WATERS 2026
