@@ -247,7 +247,7 @@
             </select>
             <select id="filter-subcategory" onchange="renderInventory()"
               class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500">
-              <option value="">All Subcategories</option>
+              <option value="">All Allowed Subcategories</option>
             </select>
           </div>
 
@@ -354,12 +354,12 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <h3 class="text-lg font-bold text-white">User Category Groups &amp; Permissions</h3>
+              <h3 class="text-lg font-bold text-white">User Category &amp; Subcategory Groups</h3>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 OWNER ONLY
               </span>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Only you can view or manage this section. Create groups like <strong class="text-slate-200">Group 1</strong>, assign product categories, and control user access.</p>
+            <p class="text-xs text-slate-400 mt-1">Only you can view or manage this section. Create groups like <strong class="text-slate-200">Group 1</strong>, assign categories and/or subcategories, and control user access.</p>
           </div>
           <button type="button" onclick="createNextNumberedGroup()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-900/30 transition shrink-0">
             + Quick Add Next Group
@@ -367,10 +367,10 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Left: Create / Edit Category Group -->
+          <!-- Left: Create / Edit Category & Subcategory Group -->
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
-              <h4 id="group-form-title" class="text-base font-semibold text-white">Create Category Group</h4>
+              <h4 id="group-form-title" class="text-base font-semibold text-white">Create Group</h4>
               <button type="button" onclick="resetGroupForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
             </div>
             <form id="group-form" class="space-y-4">
@@ -380,12 +380,22 @@
                 <input type="text" id="group-name-input" required placeholder="e.g., Group 1"
                   class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
               </div>
+
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Product Categories</label>
-                <div id="group-categories-checkboxes" class="space-y-2 max-h-56 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Categories (Entire Category)</label>
+                <div id="group-categories-checkboxes" class="space-y-2 max-h-40 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
                   <p class="text-xs text-slate-500">Loading categories...</p>
                 </div>
               </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Subcategories (Specific Sub-Groups)</label>
+                <div id="group-subcategories-checkboxes" class="space-y-2 max-h-52 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                  <p class="text-xs text-slate-500">Loading subcategories...</p>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Selecting a subcategory grants access to that subcategory even if its parent category is unchecked above.</p>
+              </div>
+
               <button type="submit" id="group-submit-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition">
                 Save Group
               </button>
@@ -395,7 +405,7 @@
           <!-- Right: Existing Groups -->
           <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <h4 class="text-base font-semibold text-white mb-1">Configured Groups</h4>
-            <p class="text-xs text-slate-400 mb-4">Each group controls which product categories its assigned users can access.</p>
+            <p class="text-xs text-slate-400 mb-4">Each group controls which categories and subcategories its assigned users can access.</p>
             <div id="groups-list" class="space-y-3">
               <p class="text-sm text-slate-500 py-6 text-center">No groups created yet.</p>
             </div>
@@ -406,8 +416,8 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h4 class="text-base font-semibold text-white">User Access &amp; Category Assignments</h4>
-              <p class="text-xs text-slate-400">Approve accounts, assign users to groups (like Group 1), or grant direct category permissions.</p>
+              <h4 class="text-base font-semibold text-white">User Access, Group &amp; Subcategory Assignments</h4>
+              <p class="text-xs text-slate-400">Approve accounts, assign users to groups (like Group 1), or grant direct category/subcategory permissions.</p>
             </div>
           </div>
           <div id="users-permissions-list" class="space-y-3">
@@ -698,7 +708,7 @@
               <label class="block text-xs font-medium text-slate-300 mb-1">Subcategory</label>
               <select id="print-subcategory" onchange="updatePrintPreviewCount()"
                 class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
-                <option value="">All Subcategories</option>
+                <option value="">All Allowed Subcategories</option>
               </select>
             </div>
           </div>
@@ -852,38 +862,126 @@
       { id: 'supplies', name: 'Shop & Rack Supplies', subcategories: ['Bags', 'Aluminum Wire', 'Titanium Racks', 'Masking Tape', 'PPE'] }
     ];
 
+    function subKey(catName, subName) {
+      return `${catName} > ${subName}`;
+    }
+
+    function getAllSubcategoryKeys() {
+      const keys = [];
+      categoriesData.forEach(cat => {
+        (cat.subcategories || []).forEach(sub => {
+          keys.push({
+            key: subKey(cat.name, sub),
+            category: cat.name,
+            subcategory: sub
+          });
+        });
+      });
+      return keys;
+    }
+
     function checkIsOwner(user, profile) {
       const email = (user?.email || profile?.email || '').toLowerCase();
       const listed = AUDIT_LOG_OWNER_EMAILS.map(e => e.trim().toLowerCase()).includes(email);
       return listed || profile?.role === 'owner';
     }
 
-    function getAllowedCategoryNames() {
-      if (isOwnerUser) {
-        return categoriesData.map(c => c.name);
+    // Returns { allowedCategories: Set<string>, allowedSubKeys: Set<string>, fullCategoryNames: Set<string> }
+    function getAccessScopeForProfile(profile) {
+      const allowedCategories = new Set();
+      const allowedSubKeys = new Set();
+      const fullCategoryNames = new Set();
+
+      if (isOwnerUser && profile === currentUserProfile) {
+        categoriesData.forEach(c => {
+          allowedCategories.add(c.name);
+          fullCategoryNames.add(c.name);
+          (c.subcategories || []).forEach(sub => allowedSubKeys.add(subKey(c.name, sub)));
+        });
+        return { allowedCategories, allowedSubKeys, fullCategoryNames };
       }
-      const allowedSet = new Set();
-      const assignedGroupIds = Array.isArray(currentUserProfile?.groupIds) ? currentUserProfile.groupIds : [];
+
+      const assignedGroupIds = Array.isArray(profile?.groupIds) ? profile.groupIds : [];
       assignedGroupIds.forEach(gid => {
         const grp = categoryGroupsData.find(g => g.id === gid);
-        if (grp && Array.isArray(grp.categories)) {
-          grp.categories.forEach(catName => allowedSet.add(catName));
+        if (!grp) return;
+
+        const grpCats = Array.isArray(grp.categories) ? grp.categories : [];
+        const grpSubs = Array.isArray(grp.subcategories) ? grp.subcategories : [];
+
+        grpCats.forEach(catName => {
+          allowedCategories.add(catName);
+          fullCategoryNames.add(catName);
+          const catObj = categoriesData.find(c => c.name === catName);
+          (catObj?.subcategories || []).forEach(sub => allowedSubKeys.add(subKey(catName, sub)));
+        });
+
+        grpSubs.forEach(key => {
+          allowedSubKeys.add(key);
+          const parts = key.split(' > ');
+          if (parts.length >= 2) {
+            allowedCategories.add(parts[0]);
+          }
+        });
+      });
+
+      const directCats = Array.isArray(profile?.directCategories) ? profile.directCategories : [];
+      directCats.forEach(catName => {
+        allowedCategories.add(catName);
+        fullCategoryNames.add(catName);
+        const catObj = categoriesData.find(c => c.name === catName);
+        (catObj?.subcategories || []).forEach(sub => allowedSubKeys.add(subKey(catName, sub)));
+      });
+
+      const directSubs = Array.isArray(profile?.directSubcategories) ? profile.directSubcategories : [];
+      directSubs.forEach(key => {
+        allowedSubKeys.add(key);
+        const parts = key.split(' > ');
+        if (parts.length >= 2) {
+          allowedCategories.add(parts[0]);
         }
       });
-      const directCats = Array.isArray(currentUserProfile?.directCategories) ? currentUserProfile.directCategories : [];
-      directCats.forEach(catName => allowedSet.add(catName));
 
-      return Array.from(allowedSet);
+      return { allowedCategories, allowedSubKeys, fullCategoryNames };
+    }
+
+    function isItemAccessible(item) {
+      if (isOwnerUser) return true;
+      const scope = getAccessScopeForProfile(currentUserProfile);
+      const catName = item.category || '';
+      const subName = item.subcategory || '';
+
+      if (!scope.allowedCategories.has(catName)) return false;
+      if (scope.fullCategoryNames.has(catName)) return true;
+
+      if (!subName || subName === 'General') {
+        return Array.from(scope.allowedSubKeys).some(k => k.startsWith(`${catName} > `));
+      }
+      return scope.allowedSubKeys.has(subKey(catName, subName));
     }
 
     function getAccessibleCategories() {
-      const allowedNames = new Set(getAllowedCategoryNames());
-      return categoriesData.filter(c => allowedNames.has(c.name));
+      if (isOwnerUser) return categoriesData;
+      const scope = getAccessScopeForProfile(currentUserProfile);
+
+      return categoriesData
+        .filter(c => scope.allowedCategories.has(c.name))
+        .map(c => {
+          if (scope.fullCategoryNames.has(c.name)) {
+            return c;
+          }
+          const allowedSubsForCat = (c.subcategories || []).filter(sub =>
+            scope.allowedSubKeys.has(subKey(c.name, sub))
+          );
+          return {
+            ...c,
+            subcategories: allowedSubsForCat
+          };
+        });
     }
 
     function getAccessibleInventoryItems() {
-      const allowedNames = new Set(getAllowedCategoryNames());
-      return inventoryItems.filter(item => allowedNames.has(item.category));
+      return inventoryItems.filter(isItemAccessible);
     }
 
     function updateAccessBadgeAndNav() {
@@ -907,7 +1005,7 @@
         const activeGroups = categoryGroupsData
           .filter(g => Array.isArray(currentUserProfile?.groupIds) && currentUserProfile.groupIds.includes(g.id))
           .map(g => g.name);
-        const label = activeGroups.length > 0 ? activeGroups.join(', ') : 'NO GROUP ASSIGNED';
+        const label = activeGroups.length > 0 ? activeGroups.join(', ') : 'SCOPED ACCESS';
         badge.textContent = label.toUpperCase();
         badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700';
       }
@@ -923,7 +1021,7 @@
         } else {
           catFormsCol.classList.add('hidden');
           catListCol.className = 'lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5';
-          if (catSubtitle) catSubtitle.textContent = 'Showing only the product categories assigned to your group/account.';
+          if (catSubtitle) catSubtitle.textContent = 'Showing only the categories and subcategories assigned to your group/account.';
         }
       }
     }
@@ -978,7 +1076,7 @@
       const now = new Date();
       const dateStr = now.toISOString().slice(0, 10);
       const catFilter = document.getElementById('filter-category')?.value || 'All Allowed Categories';
-      const subFilter = document.getElementById('filter-subcategory')?.value || 'All Subcategories';
+      const subFilter = document.getElementById('filter-subcategory')?.value || 'All Allowed Subcategories';
 
       const workbook = new ExcelJS.Workbook();
       workbook.creator = 'BAP Inventory';
@@ -1365,6 +1463,7 @@
             role: isInitialOwner ? 'owner' : 'member',
             groupIds: [],
             directCategories: [],
+            directSubcategories: [],
             createdAt: new Date().toISOString()
           });
         }
@@ -1424,6 +1523,7 @@
               role: isInitialOwner ? 'owner' : 'member',
               groupIds: [],
               directCategories: [],
+              directSubcategories: [],
               createdAt: new Date().toISOString()
             });
             if (!isInitialOwner) {
@@ -1504,7 +1604,9 @@
       updateAccessBadgeAndNav();
       populateCategoryDropdowns();
       if (isOwnerUser) {
-        renderGroupCategoryCheckboxes();
+        const currentEditId = document.getElementById('group-edit-id')?.value || '';
+        const editingGrp = currentEditId ? categoryGroupsData.find(g => g.id === currentEditId) : null;
+        renderGroupPermissionCheckboxes(editingGrp?.categories || [], editingGrp?.subcategories || []);
         renderGroupsList();
         renderUsersPermissionsList();
       }
@@ -1542,9 +1644,12 @@
         const groupsRef = collection(db, 'categoryGroups');
         unsubscribeGroups = onSnapshot(groupsRef, async (snapshot) => {
           if (snapshot.empty && isOwnerUser && categoriesData.length > 0) {
+            const firstCat = categoriesData[0];
+            const firstSub = firstCat.subcategories && firstCat.subcategories[0] ? [subKey(firstCat.name, firstCat.subcategories[0])] : [];
             await setDoc(doc(db, 'categoryGroups', 'group-1'), {
               name: 'Group 1',
-              categories: [categoriesData[0].name],
+              categories: [],
+              subcategories: firstSub,
               createdAt: new Date().toISOString()
             });
             return;
@@ -1647,31 +1752,52 @@
     };
 
     // ==================== OWNER-ONLY GROUPS & USER PERMISSIONS LOGIC ====================
-    function renderGroupCategoryCheckboxes(selectedCategories = []) {
+    function renderGroupPermissionCheckboxes(selectedCategories = [], selectedSubcategories = []) {
       if (!isOwnerUser) return;
-      const box = document.getElementById('group-categories-checkboxes');
-      if (!box) return;
+      const catBox = document.getElementById('group-categories-checkboxes');
+      const subBox = document.getElementById('group-subcategories-checkboxes');
+      if (!catBox || !subBox) return;
+
       if (categoriesData.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-500">Create product categories first.</p>`;
+        catBox.innerHTML = `<p class="text-xs text-slate-500">Create product categories first.</p>`;
+        subBox.innerHTML = `<p class="text-xs text-slate-500">No subcategories available yet.</p>`;
         return;
       }
-      const selectedSet = new Set(selectedCategories);
-      box.innerHTML = categoriesData.map(cat => `
-        <label class="flex items-center gap-2.5 cursor-pointer py-1">
-          <input type="checkbox" name="group-cat-cb" value="${escapeHtml(cat.name)}" ${selectedSet.has(cat.name) ? 'checked' : ''}
+
+      const selectedCatSet = new Set(selectedCategories);
+      catBox.innerHTML = categoriesData.map(cat => `
+        <label class="flex items-center gap-2.5 cursor-pointer py-0.5">
+          <input type="checkbox" name="group-cat-cb" value="${escapeHtml(cat.name)}" ${selectedCatSet.has(cat.name) ? 'checked' : ''}
             class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-blue-500" />
           <span class="text-xs text-slate-200 font-medium">${escapeHtml(cat.name)}</span>
         </label>
       `).join('');
+
+      const allSubs = getAllSubcategoryKeys();
+      const selectedSubSet = new Set(selectedSubcategories);
+      if (allSubs.length === 0) {
+        subBox.innerHTML = `<p class="text-xs text-slate-500">No subcategories added yet.</p>`;
+      } else {
+        subBox.innerHTML = allSubs.map(item => `
+          <label class="flex items-center gap-2.5 cursor-pointer py-0.5">
+            <input type="checkbox" name="group-sub-cb" value="${escapeHtml(item.key)}" ${selectedSubSet.has(item.key) ? 'checked' : ''}
+              class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-indigo-500 focus:ring-indigo-500" />
+            <span class="text-xs text-slate-300">
+              <span class="text-slate-500">${escapeHtml(item.category)} &gt;</span>
+              <span class="font-medium text-white">${escapeHtml(item.subcategory)}</span>
+            </span>
+          </label>
+        `).join('');
+      }
     }
 
     window.resetGroupForm = () => {
       if (!isOwnerUser) return;
       document.getElementById('group-edit-id').value = '';
       document.getElementById('group-name-input').value = '';
-      document.getElementById('group-form-title').textContent = 'Create Category Group';
+      document.getElementById('group-form-title').textContent = 'Create Group';
       document.getElementById('group-submit-btn').textContent = 'Save Group';
-      renderGroupCategoryCheckboxes([]);
+      renderGroupPermissionCheckboxes([], []);
     };
 
     window.editCategoryGroup = (groupId) => {
@@ -1682,7 +1808,7 @@
       document.getElementById('group-name-input').value = grp.name || '';
       document.getElementById('group-form-title').textContent = `Edit ${grp.name}`;
       document.getElementById('group-submit-btn').textContent = 'Update Group';
-      renderGroupCategoryCheckboxes(grp.categories || []);
+      renderGroupPermissionCheckboxes(grp.categories || [], grp.subcategories || []);
     };
 
     window.createNextNumberedGroup = async () => {
@@ -1696,13 +1822,14 @@
       await addDoc(collection(db, 'categoryGroups'), {
         name: newName,
         categories: [],
+        subcategories: [],
         createdAt: new Date().toISOString()
       });
       await writeActivityLog({
         type: 'category',
         action: 'Group Created',
         target: newName,
-        details: `Created user category group "${newName}"`
+        details: `Created user group "${newName}"`
       });
     };
 
@@ -1715,30 +1842,34 @@
 
       const checkedCats = Array.from(document.querySelectorAll('input[name="group-cat-cb"]:checked'))
         .map(cb => cb.value);
+      const checkedSubs = Array.from(document.querySelectorAll('input[name="group-sub-cb"]:checked'))
+        .map(cb => cb.value);
 
       if (editId) {
         await updateDoc(doc(db, 'categoryGroups', editId), {
           name,
           categories: checkedCats,
+          subcategories: checkedSubs,
           updatedAt: new Date().toISOString()
         });
         await writeActivityLog({
           type: 'category',
           action: 'Group Updated',
           target: name,
-          details: `Updated categories for "${name}": ${checkedCats.length > 0 ? checkedCats.join(', ') : 'None'}`
+          details: `Updated "${name}" — Categories: [${checkedCats.join(', ') || 'None'}], Subcategories: [${checkedSubs.join(', ') || 'None'}]`
         });
       } else {
         await addDoc(collection(db, 'categoryGroups'), {
           name,
           categories: checkedCats,
+          subcategories: checkedSubs,
           createdAt: new Date().toISOString()
         });
         await writeActivityLog({
           type: 'category',
           action: 'Group Created',
           target: name,
-          details: `Created "${name}" with categories: ${checkedCats.length > 0 ? checkedCats.join(', ') : 'None'}`
+          details: `Created "${name}" — Categories: [${checkedCats.join(', ') || 'None'}], Subcategories: [${checkedSubs.join(', ') || 'None'}]`
         });
       }
 
@@ -1782,20 +1913,22 @@
       container.innerHTML = categoryGroupsData.map(grp => {
         const assignedUsers = allUsersData.filter(u => Array.isArray(u.groupIds) && u.groupIds.includes(grp.id));
         const cats = Array.isArray(grp.categories) ? grp.categories : [];
+        const subs = Array.isArray(grp.subcategories) ? grp.subcategories : [];
 
         return `
           <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
             <div class="flex items-start justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-white text-sm">${escapeHtml(grp.name)}</span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                    ${cats.length} categor${cats.length === 1 ? 'y' : 'ies'}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-300 border border-slate-700">
-                    ${assignedUsers.length} user${assignedUsers.length === 1 ? '' : 's'}
-                  </span>
-                </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-white text-sm">${escapeHtml(grp.name)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                  ${cats.length} categor${cats.length === 1 ? 'y' : 'ies'}
+                </span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                  ${subs.length} subcategor${subs.length === 1 ? 'y' : 'ies'}
+                </span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-300 border border-slate-700">
+                  ${assignedUsers.length} user${assignedUsers.length === 1 ? '' : 's'}
+                </span>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button type="button" onclick="editCategoryGroup('${grp.id}')" class="text-xs font-medium text-blue-400 hover:text-blue-300">Edit</button>
@@ -1804,11 +1937,21 @@
             </div>
 
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Allowed Categories</p>
+              <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Allowed Categories (Full)</p>
               <div class="flex flex-wrap gap-1.5">
                 ${cats.length > 0
                   ? cats.map(c => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-blue-500/10 text-blue-300 border border-blue-500/20">${escapeHtml(c)}</span>`).join('')
-                  : `<span class="text-xs text-slate-500 italic">No categories assigned yet</span>`
+                  : `<span class="text-xs text-slate-500 italic">None</span>`
+                }
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Allowed Subcategories</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${subs.length > 0
+                  ? subs.map(s => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">${escapeHtml(s)}</span>`).join('')
+                  : `<span class="text-xs text-slate-500 italic">None</span>`
                 }
               </div>
             </div>
@@ -1870,7 +2013,25 @@
         type: 'category',
         action: 'Direct Category Permission',
         target: targetUser.email,
-        details: `${exists ? 'Revoked' : 'Granted'} direct access to "${catName}" for ${targetUser.email}`
+        details: `${exists ? 'Revoked' : 'Granted'} direct category "${catName}" for ${targetUser.email}`
+      });
+    };
+
+    window.toggleUserDirectSubcategory = async (uid, encodedKey) => {
+      if (!isOwnerUser) return;
+      const key = decodeURIComponent(encodedKey);
+      const targetUser = allUsersData.find(u => u.id === uid);
+      if (!targetUser) return;
+      const currentSubs = Array.isArray(targetUser.directSubcategories) ? [...targetUser.directSubcategories] : [];
+      const exists = currentSubs.includes(key);
+      const nextSubs = exists ? currentSubs.filter(s => s !== key) : [...currentSubs, key];
+
+      await updateDoc(doc(db, 'users', uid), { directSubcategories: nextSubs });
+      await writeActivityLog({
+        type: 'category',
+        action: 'Direct Subcategory Permission',
+        target: targetUser.email,
+        details: `${exists ? 'Revoked' : 'Granted'} direct subcategory "${key}" for ${targetUser.email}`
       });
     };
 
@@ -1884,19 +2045,16 @@
         return;
       }
 
+      const allSubs = getAllSubcategoryKeys();
+
       container.innerHTML = allUsersData.map(u => {
         const userIsOwner = checkIsOwner({ email: u.email }, u);
         const userGroups = Array.isArray(u.groupIds) ? u.groupIds : [];
         const userDirectCats = Array.isArray(u.directCategories) ? u.directCategories : [];
+        const userDirectSubs = Array.isArray(u.directSubcategories) ? u.directSubcategories : [];
         const isApproved = u.approved === true || userIsOwner;
 
-        const effectiveCats = new Set(userDirectCats);
-        userGroups.forEach(gid => {
-          const grp = categoryGroupsData.find(g => g.id === gid);
-          if (grp && Array.isArray(grp.categories)) {
-            grp.categories.forEach(c => effectiveCats.add(c));
-          }
-        });
+        const scope = getAccessScopeForProfile(u);
 
         return `
           <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
@@ -1918,7 +2076,7 @@
             </div>
 
             ${!userIsOwner ? `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 pt-1">
                 <div>
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Assign Groups</p>
                   <div class="flex flex-wrap gap-1.5">
@@ -1935,23 +2093,44 @@
                 </div>
 
                 <div>
-                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Direct Category Overrides</p>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Direct Categories</p>
                   <div class="flex flex-wrap gap-1.5">
                     ${categoriesData.map(cat => {
                       const active = userDirectCats.includes(cat.name);
                       return `
                         <button type="button" onclick="toggleUserDirectCategory('${u.id}', '${escapeHtml(cat.name)}')"
-                          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${active ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
+                          class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${active ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
                           ${active ? '✓ ' : ''}${escapeHtml(cat.name)}
                         </button>
                       `;
                     }).join('')}
                   </div>
                 </div>
+
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Direct Subcategories</p>
+                  <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+                    ${allSubs.length > 0 ? allSubs.map(item => {
+                      const active = userDirectSubs.includes(item.key);
+                      const encoded = encodeURIComponent(item.key);
+                      return `
+                        <button type="button" onclick="toggleUserDirectSubcategory('${u.id}', '${encoded}')"
+                          class="px-2 py-1 rounded-lg text-[11px] font-medium border transition ${active ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
+                          ${active ? '✓ ' : ''}${escapeHtml(item.key)}
+                        </button>
+                      `;
+                    }).join('') : `<span class="text-xs text-slate-500 italic">No subcategories</span>`}
+                  </div>
+                </div>
               </div>
 
-              <div class="text-xs text-slate-400 pt-1 border-t border-slate-900">
-                Effective Access: <span class="text-blue-300 font-medium">${effectiveCats.size > 0 ? Array.from(effectiveCats).join(', ') : 'None (no categories assigned)'}</span>
+              <div class="text-xs text-slate-400 pt-2 border-t border-slate-900 space-y-1">
+                <div>
+                  Allowed Categories: <span class="text-blue-300 font-medium">${scope.allowedCategories.size > 0 ? Array.from(scope.allowedCategories).join(', ') : 'None'}</span>
+                </div>
+                <div>
+                  Allowed Subcategories: <span class="text-indigo-300 font-medium">${scope.allowedSubKeys.size > 0 ? Array.from(scope.allowedSubKeys).join(', ') : 'None'}</span>
+                </div>
               </div>
             ` : ''}
           </div>
@@ -2185,7 +2364,7 @@
 
       if (filtered.length === 0) {
         const emptyMsg = accessibleCategories.length === 0
-          ? `No categories are currently assigned to your account. Contact the site owner to be assigned to a group.`
+          ? `No categories or subcategories are currently assigned to your account. Contact the site owner to be assigned to a group.`
           : `No inventory items found. Click <span class="text-blue-400 font-medium">+ Add Item</span> to add stock.`;
         tbody.innerHTML = `
           <tr>
@@ -2256,7 +2435,7 @@
       const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
       const subs = catObj && catObj.subcategories ? catObj.subcategories : [];
 
-      printSub.innerHTML = `<option value="">All Subcategories</option>` + 
+      printSub.innerHTML = `<option value="">All Allowed Subcategories</option>` + 
         subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
 
       if (preselectSub && subs.includes(preselectSub)) {
@@ -2431,10 +2610,17 @@
       const subFilter = document.getElementById('filter-subcategory');
       const currentSub = subFilter.value;
 
-      const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
-      const subs = catObj && catObj.subcategories ? catObj.subcategories : [];
+      let subs = [];
+      if (selectedCatName) {
+        const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
+        subs = catObj && catObj.subcategories ? catObj.subcategories : [];
+      } else {
+        const subSet = new Set();
+        getAccessibleCategories().forEach(c => (c.subcategories || []).forEach(s => subSet.add(s)));
+        subs = Array.from(subSet);
+      }
 
-      subFilter.innerHTML = `<option value="">All Subcategories</option>` + 
+      subFilter.innerHTML = `<option value="">All Allowed Subcategories</option>` + 
         subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       
       if (subs.includes(currentSub)) {
@@ -2457,7 +2643,7 @@
           subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       }
 
-      if (selectedSub) {
+      if (selectedSub && subs.includes(selectedSub)) {
         modalSub.value = selectedSub;
       }
     };
@@ -2624,7 +2810,7 @@
       const container = document.getElementById('categories-list');
       const visibleCats = getAccessibleCategories();
       if (visibleCats.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">${isOwnerUser ? 'No categories added yet.' : 'No categories assigned to your group or account yet.'}</p>`;
+        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">${isOwnerUser ? 'No categories added yet.' : 'No categories or subcategories assigned to your group or account yet.'}</p>`;
         return;
       }
 
@@ -2652,7 +2838,7 @@
     window.openItemModal = (id = null) => {
       const allowedCats = getAccessibleCategories();
       if (allowedCats.length === 0) {
-        alert("You do not have permission for any product categories yet. Ask the owner to assign you to a group.");
+        alert("You do not have permission for any categories or subcategories yet. Ask the owner to assign you to a group.");
         return;
       }
 
@@ -2739,9 +2925,10 @@
       const id = document.getElementById('item-id').value;
       const unitType = document.getElementById('item-unit-type').value;
       const chosenCategory = document.getElementById('item-category').value;
+      const chosenSubcategory = document.getElementById('item-subcategory').value;
 
-      if (!getAllowedCategoryNames().includes(chosenCategory)) {
-        alert("You do not have permission to assign items to this category.");
+      if (!isItemAccessible({ category: chosenCategory, subcategory: chosenSubcategory })) {
+        alert("You do not have permission to assign items to this category or subcategory.");
         return;
       }
 
@@ -2770,7 +2957,7 @@
         supplier: document.getElementById('item-supplier').value.trim(),
         name: document.getElementById('item-name').value.trim(),
         category: chosenCategory,
-        subcategory: document.getElementById('item-subcategory').value,
+        subcategory: chosenSubcategory,
         unitType: unitType,
         price: parseFloat(document.getElementById('item-price').value),
         minQty: parseInt(document.getElementById('item-min-qty').value, 10) || 10,
@@ -2822,7 +3009,7 @@
           action: 'Item Deleted',
           target: targetItem?.name || id,
           details: targetItem
-            ? `Removed item (Item #: ${targetItem.itemNumber || '—'}, Qty: ${targetItem.quantity ?? 0}, ${targetItem.category || ''})`
+            ? `Removed item (Item #: ${targetItem.itemNumber || '—'}, Qty: ${targetItem.quantity ?? 0}, ${targetItem.category || ''}/${targetItem.subcategory || ''})`
             : `Deleted inventory record ${id}`
         });
       } catch (err) {
