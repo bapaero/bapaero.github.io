@@ -349,17 +349,17 @@
         </div>
       </div>
 
-      <!-- ==================== OWNER GROUPS & USER PERMISSIONS VIEW ==================== -->
+      <!-- ==================== OWNER-ONLY GROUPS & USER PERMISSIONS VIEW ==================== -->
       <div id="view-groups" class="hidden space-y-6">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-white">User Category Groups &amp; Permissions</h3>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                OWNER FULL CONTROL
+                OWNER ONLY
               </span>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Create groups like <strong class="text-slate-200">Group 1</strong>, assign product categories to each group, and assign users to groups or direct categories.</p>
+            <p class="text-xs text-slate-400 mt-1">Only you can view or manage this section. Create groups like <strong class="text-slate-200">Group 1</strong>, assign product categories, and control user access.</p>
           </div>
           <button type="button" onclick="createNextNumberedGroup()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-900/30 transition shrink-0">
             + Quick Add Next Group
@@ -395,7 +395,7 @@
           <!-- Right: Existing Groups -->
           <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <h4 class="text-base font-semibold text-white mb-1">Configured Groups</h4>
-            <p class="text-xs text-slate-400 mb-4">Each group controls which product categories its members can view and manage.</p>
+            <p class="text-xs text-slate-400 mb-4">Each group controls which product categories its assigned users can access.</p>
             <div id="groups-list" class="space-y-3">
               <p class="text-sm text-slate-500 py-6 text-center">No groups created yet.</p>
             </div>
@@ -821,9 +821,9 @@
     const logVerifyApp = initializeApp(firebaseConfig, "logVerifyInstance");
     const logVerifyAuth = getAuth(logVerifyApp);
 
+    // ONLY emails listed here (or role === 'owner') have access to Groups & Access and Audit Logs
     const AUDIT_LOG_OWNER_EMAILS = [
-      "bwat3513@gmail.com",
-      "your-second-email@example.com"
+      "bwat3513@gmail.com"
     ];
 
     let authMode = 'login';
@@ -888,15 +888,22 @@
 
     function updateAccessBadgeAndNav() {
       const navGroups = document.getElementById('nav-groups');
+      const viewGroups = document.getElementById('view-groups');
       const badge = document.getElementById('access-scope-badge');
+
+      if (!isOwnerUser) {
+        navGroups?.classList.add('hidden');
+        viewGroups?.classList.add('hidden');
+      } else {
+        navGroups?.classList.remove('hidden');
+      }
+
       if (!badge) return;
 
       if (isOwnerUser) {
-        navGroups?.classList.remove('hidden');
-        badge.textContent = 'OWNER • FULL ACCESS';
+        badge.textContent = 'OWNER • FULL CONTROL';
         badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30';
       } else {
-        navGroups?.classList.add('hidden');
         const activeGroups = categoryGroupsData
           .filter(g => Array.isArray(currentUserProfile?.groupIds) && currentUserProfile.groupIds.includes(g.id))
           .map(g => g.name);
@@ -905,7 +912,6 @@
         badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700';
       }
 
-      // Hide category creation/removal forms for non-owners while allowing viewing allowed categories
       const catFormsCol = document.getElementById('category-forms-column');
       const catListCol = document.getElementById('categories-list-column');
       const catSubtitle = document.getElementById('categories-subtitle');
@@ -1396,6 +1402,7 @@
       currentUser = null;
       currentUserProfile = null;
       isOwnerUser = false;
+      allUsersData = [];
       await signOut(auth);
     };
 
@@ -1463,6 +1470,7 @@
         currentUser = null;
         currentUserProfile = null;
         isOwnerUser = false;
+        allUsersData = [];
         sessionStartedAt = null;
         lastLoggedSessionUid = null;
         document.getElementById('app-screen').classList.add('hidden');
@@ -1495,9 +1503,11 @@
     function refreshScopedViews() {
       updateAccessBadgeAndNav();
       populateCategoryDropdowns();
-      renderGroupCategoryCheckboxes();
-      renderGroupsList();
-      renderUsersPermissionsList();
+      if (isOwnerUser) {
+        renderGroupCategoryCheckboxes();
+        renderGroupsList();
+        renderUsersPermissionsList();
+      }
       renderCategoriesView();
       renderInventory();
       updateStats();
@@ -1552,6 +1562,7 @@
       if (isOwnerUser && !unsubscribeUsersList) {
         const usersRef = collection(db, 'users');
         unsubscribeUsersList = onSnapshot(usersRef, (snapshot) => {
+          if (!isOwnerUser) return;
           allUsersData = snapshot.docs.map(docSnap => ({
             id: docSnap.id,
             ...docSnap.data()
@@ -1622,7 +1633,7 @@
       } else if (view === 'categories') {
         catView.classList.remove('hidden');
         navCat.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
-      } else if (view === 'groups') {
+      } else if (view === 'groups' && isOwnerUser) {
         groupsView.classList.remove('hidden');
         if (navGroups) {
           navGroups.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
@@ -1635,8 +1646,9 @@
       }
     };
 
-    // ==================== GROUPS & USER PERMISSIONS LOGIC ====================
+    // ==================== OWNER-ONLY GROUPS & USER PERMISSIONS LOGIC ====================
     function renderGroupCategoryCheckboxes(selectedCategories = []) {
+      if (!isOwnerUser) return;
       const box = document.getElementById('group-categories-checkboxes');
       if (!box) return;
       if (categoriesData.length === 0) {
@@ -1654,6 +1666,7 @@
     }
 
     window.resetGroupForm = () => {
+      if (!isOwnerUser) return;
       document.getElementById('group-edit-id').value = '';
       document.getElementById('group-name-input').value = '';
       document.getElementById('group-form-title').textContent = 'Create Category Group';
@@ -1662,6 +1675,7 @@
     };
 
     window.editCategoryGroup = (groupId) => {
+      if (!isOwnerUser) return;
       const grp = categoryGroupsData.find(g => g.id === groupId);
       if (!grp) return;
       document.getElementById('group-edit-id').value = grp.id;
@@ -1738,7 +1752,6 @@
 
       await deleteDoc(doc(db, 'categoryGroups', groupId));
 
-      // Clean up groupId from users
       const batch = writeBatch(db);
       allUsersData.forEach(u => {
         if (Array.isArray(u.groupIds) && u.groupIds.includes(groupId)) {
@@ -1758,6 +1771,7 @@
     };
 
     function renderGroupsList() {
+      if (!isOwnerUser) return;
       const container = document.getElementById('groups-list');
       if (!container) return;
       if (categoryGroupsData.length === 0) {
@@ -1861,8 +1875,9 @@
     };
 
     function renderUsersPermissionsList() {
+      if (!isOwnerUser) return;
       const container = document.getElementById('users-permissions-list');
-      if (!container || !isOwnerUser) return;
+      if (!container) return;
 
       if (allUsersData.length === 0) {
         container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">No registered users found.</p>`;
@@ -1875,7 +1890,6 @@
         const userDirectCats = Array.isArray(u.directCategories) ? u.directCategories : [];
         const isApproved = u.approved === true || userIsOwner;
 
-        // Compute effective categories for display
         const effectiveCats = new Set(userDirectCats);
         userGroups.forEach(gid => {
           const grp = categoryGroupsData.find(g => g.id === gid);
@@ -2171,7 +2185,7 @@
 
       if (filtered.length === 0) {
         const emptyMsg = accessibleCategories.length === 0
-          ? `No categories are currently assigned to your account. Ask the owner to assign you to a group (such as <strong>Group 1</strong>).`
+          ? `No categories are currently assigned to your account. Contact the site owner to be assigned to a group.`
           : `No inventory items found. Click <span class="text-blue-400 font-medium">+ Add Item</span> to add stock.`;
         tbody.innerHTML = `
           <tr>
@@ -2403,7 +2417,7 @@
 
       filterCat.innerHTML = `<option value="">All Allowed Categories</option>` + optionsHtml;
       modalCat.innerHTML = `<option value="">Select category...</option>` + optionsHtml;
-      if (parentCat) {
+      if (parentCat && isOwnerUser) {
         parentCat.innerHTML = `<option value="">Select parent category...</option>` + categoriesData.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
       }
 
