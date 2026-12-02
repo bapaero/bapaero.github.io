@@ -171,54 +171,54 @@
   <!-- ==================== MAIN APPLICATION ==================== -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
           <!-- HIDDEN TRIGGER SPOT: Top-left square "BAP" logo badge -->
           <button type="button" id="secret-log-trigger" onclick="handleSecretLogSpotClick()"
             class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center border border-blue-400/20 shadow cursor-pointer focus:outline-none">
             <span class="text-sm font-extrabold text-white select-none">BAP</span>
           </button>
           <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-white tracking-tight">BAP Inventory</span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP Inventory</span>
+              <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                 LIVE SYNC
               </span>
-              <span id="access-scope-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+              <span id="access-scope-badge" class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
                 SCOPED
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 hidden sm:block">Barry Ave Plating Co. • Los Angeles, CA</p>
+            <p class="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap">Barry Ave Plating Co. • Los Angeles, CA</p>
           </div>
         </div>
 
-        <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button id="nav-inventory" onclick="switchView('inventory')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition">
+        <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+          <button id="nav-inventory" onclick="switchView('inventory')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap">
             Inventory
           </button>
-          <button id="nav-weeks" onclick="switchView('weeks')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+          <button id="nav-weeks" onclick="switchView('weeks')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
             Past Weeks
           </button>
-          <button id="nav-categories" onclick="switchView('categories')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+          <button id="nav-categories" onclick="switchView('categories')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
             Categories
           </button>
-          <button id="nav-groups" onclick="switchView('groups')" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+          <button id="nav-groups" onclick="switchView('groups')" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
             Groups &amp; Access
           </button>
         </nav>
 
-        <div class="flex items-center gap-3">
-          <span id="user-email-display" class="hidden md:inline-block text-xs text-slate-400 truncate max-w-[180px]"></span>
-          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="user-email-display" class="hidden lg:inline-block text-xs text-slate-400 truncate max-w-[160px]"></span>
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition whitespace-nowrap">
             Sign Out
           </button>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
       <!-- Stats Overview -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
           <p class="text-xs font-medium text-slate-400">Accessible Line Items</p>
           <p id="stat-total-items" class="text-2xl font-bold text-white mt-1">0</p>
@@ -239,35 +239,33 @@
 
       <!-- ==================== INVENTORY VIEW ==================== -->
       <div id="view-inventory" class="space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
-          <div class="flex flex-col sm:flex-row gap-3 flex-1">
-            <div class="relative flex-1 max-w-md">
-              <input type="text" id="search-input" oninput="renderInventory()" placeholder="Search item #, supplier, or name..."
-                class="w-full pl-3.5 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-            </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+            <input type="text" id="search-input" oninput="renderInventory()" placeholder="Search item #, supplier, or name..."
+              class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
             <select id="filter-category" onchange="onFilterCategoryChange()"
-              class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+              class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[200px]">
               <option value="">All Allowed Categories</option>
             </select>
             <select id="filter-subcategory" onchange="renderInventory()"
-              class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+              class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[210px]">
               <option value="">All Allowed Subcategories</option>
             </select>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="openSnapshotModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2">
-              <span>Save Weekly Snapshot</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openSnapshotModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
+              <span>Save Snapshot</span>
             </button>
-            <button type="button" onclick="exportInventoryToExcel()" class="flex-1 sm:flex-initial px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <button type="button" onclick="exportInventoryToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
               <span>Export Excel</span>
             </button>
-            <button type="button" onclick="openPrintModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-              <span>Print Report</span>
+            <button type="button" onclick="openPrintModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span>Print</span>
             </button>
-            <button type="button" onclick="openItemModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center justify-center gap-2">
+            <button type="button" onclick="openItemModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center gap-1 whitespace-nowrap">
               <span>+ Add Item</span>
             </button>
           </div>
@@ -279,24 +277,24 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-700 text-xs font-bold uppercase tracking-wider text-center">
-                  <th colspan="2" class="py-2.5 px-4 bg-slate-800 text-slate-200 border-r border-slate-700">
+                  <th colspan="2" class="py-2 px-3 bg-slate-800 text-slate-200 border-r border-slate-700">
                     ITEM INFO
                   </th>
-                  <th colspan="8" id="inventory-group-banner" class="py-2.5 px-4 bg-slate-800/80 text-blue-400">
+                  <th colspan="8" id="inventory-group-banner" class="py-2 px-3 bg-slate-800/80 text-blue-400">
                     ALL INVENTORY
                   </th>
                 </tr>
                 <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4 border-r border-slate-800/70">Item #</th>
-                  <th class="py-3 px-4 border-r border-slate-700">Supplier</th>
-                  <th class="py-3 px-4">Name</th>
-                  <th class="py-3 px-4">Category</th>
-                  <th class="py-3 px-4">Subcategory</th>
-                  <th class="py-3 px-4 text-right">Unit Price</th>
-                  <th class="py-3 px-4 text-right">Qty</th>
-                  <th class="py-3 px-4 text-center">Min Qty</th>
-                  <th class="py-3 px-4 text-right">Total Value</th>
-                  <th class="py-3 px-4 text-right">Actions</th>
+                  <th class="py-2.5 px-3 border-r border-slate-800/70 whitespace-nowrap">Item #</th>
+                  <th class="py-2.5 px-3 border-r border-slate-700 whitespace-nowrap">Supplier</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Category</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Subcategory</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Unit Price</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Qty</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap">Min Qty</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Total Value</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody id="inventory-tbody" class="divide-y divide-slate-800/70 text-sm">
@@ -310,55 +308,55 @@
       </div>
 
       <!-- ==================== PAST WEEKS HISTORY & USAGE VIEW ==================== -->
-      <div id="view-weeks" class="hidden space-y-5">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
-          <div class="flex flex-col sm:flex-row gap-3 flex-1">
+      <div id="view-weeks" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
             <select id="week-snapshot-select" onchange="renderPastWeeksView()"
-              class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500">
+              class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500 max-w-[240px]">
               <option value="">Select a saved week...</option>
             </select>
-            <input type="text" id="week-search-input" oninput="renderPastWeeksView()" placeholder="Search item #, supplier, or name..."
-              class="flex-1 px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+            <input type="text" id="week-search-input" oninput="renderPastWeeksView()" placeholder="Search item, supplier, or category..."
+              class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
             <select id="week-usage-filter" onchange="renderPastWeeksView()"
-              class="px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-blue-500">
-              <option value="all">All Usage Statuses</option>
-              <option value="used_more">Used More (Qty Decreased)</option>
-              <option value="used_less">Used Less / Restocked (Qty Increased)</option>
+              class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+              <option value="all">All Usage</option>
+              <option value="used_more">Used More</option>
+              <option value="used_less">Used Less / +Qty</option>
               <option value="unchanged">No Change</option>
             </select>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="openSnapshotModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition flex items-center justify-center gap-2">
-              <span>+ Save Weekly Snapshot</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openSnapshotModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl transition flex items-center gap-1 whitespace-nowrap">
+              <span>+ Save Snapshot</span>
             </button>
-            <button type="button" onclick="exportPastWeekToExcel()" class="flex-1 sm:flex-initial px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 transition flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-              <span>Export Week Excel</span>
+            <button type="button" onclick="exportPastWeekToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              <span>Export Excel</span>
             </button>
-            <button type="button" id="delete-week-btn" onclick="deleteSelectedSnapshot()" class="hidden px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium rounded-xl border border-rose-500/30 transition">
+            <button type="button" id="delete-week-btn" onclick="deleteSelectedSnapshot()" class="hidden px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium rounded-xl border border-rose-500/30 transition whitespace-nowrap">
               Delete Week
             </button>
           </div>
         </div>
 
         <!-- Selected Week Summary Strip -->
-        <div id="week-comparison-banner" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-          <div>
+        <div id="week-comparison-banner" class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="min-w-0">
             <span class="text-slate-400 block">Selected Snapshot</span>
-            <span id="week-meta-label" class="text-white font-semibold text-sm mt-0.5 block">No snapshot selected</span>
+            <span id="week-meta-label" class="text-white font-semibold text-xs sm:text-sm mt-0.5 block truncate">No snapshot selected</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <span class="text-slate-400 block">Compared Against</span>
-            <span id="week-baseline-label" class="text-blue-300 font-semibold text-sm mt-0.5 block">—</span>
+            <span id="week-baseline-label" class="text-blue-300 font-semibold text-xs sm:text-sm mt-0.5 block truncate">—</span>
           </div>
           <div>
             <span class="text-slate-400 block">Items Used More</span>
-            <span id="week-used-more-count" class="text-rose-400 font-bold text-sm mt-0.5 block">0</span>
+            <span id="week-used-more-count" class="text-rose-400 font-bold text-xs sm:text-sm mt-0.5 block">0</span>
           </div>
           <div>
             <span class="text-slate-400 block">Items Used Less / Increased</span>
-            <span id="week-used-less-count" class="text-sky-400 font-bold text-sm mt-0.5 block">0</span>
+            <span id="week-used-less-count" class="text-sky-400 font-bold text-xs sm:text-sm mt-0.5 block">0</span>
           </div>
         </div>
 
@@ -368,21 +366,21 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-4">Item #</th>
-                  <th class="py-3 px-4">Supplier</th>
-                  <th class="py-3 px-4">Name</th>
-                  <th class="py-3 px-4">Category</th>
-                  <th class="py-3 px-4">Subcategory</th>
-                  <th class="py-3 px-4 text-right">Prior Qty</th>
-                  <th class="py-3 px-4 text-right">Week Qty</th>
-                  <th class="py-3 px-4 text-right">Qty Diff</th>
-                  <th class="py-3 px-4 text-center">Usage Trend</th>
-                  <th class="py-3 px-4 text-right">Week Value</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Item #</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Supplier</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Category</th>
+                  <th class="py-2.5 px-3 whitespace-nowrap">Subcategory</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Prior Qty</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Week Qty</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Qty Diff</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap">Usage Trend</th>
+                  <th class="py-2.5 px-3 text-right whitespace-nowrap">Week Value</th>
                 </tr>
               </thead>
-              <tbody id="weeks-tbody" class="divide-y divide-slate-800/70 text-sm">
+              <tbody id="weeks-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
                 <tr>
-                  <td colspan="10" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>Save Weekly Snapshot</strong> to record this week.</td>
+                  <td colspan="10" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>+ Save Snapshot</strong> to record this week.</td>
                 </tr>
               </tbody>
             </table>
@@ -1111,14 +1109,14 @@
 
       if (isOwnerUser) {
         badge.textContent = 'OWNER • FULL CONTROL';
-        badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30';
+        badge.className = 'hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 whitespace-nowrap';
       } else {
         const activeGroups = categoryGroupsData
           .filter(g => Array.isArray(currentUserProfile?.groupIds) && currentUserProfile.groupIds.includes(g.id))
           .map(g => g.name);
         const label = activeGroups.length > 0 ? activeGroups.join(', ') : 'SCOPED ACCESS';
         badge.textContent = label.toUpperCase();
-        badge.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700';
+        badge.className = 'hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap';
       }
 
       const catFormsCol = document.getElementById('category-forms-column');
@@ -1275,7 +1273,6 @@
       const selectedSnap = idx >= 0 ? sorted[idx] : sorted[0];
       const activeIdx = idx >= 0 ? idx : 0;
 
-      // Older snapshot is at activeIdx + 1 in newest-first order; if none exists, compare against current live inventory
       const olderSnap = activeIdx + 1 < sorted.length ? sorted[activeIdx + 1] : null;
       const baselineLabel = olderSnap
         ? `Previous Snapshot (${olderSnap.weekLabel})`
@@ -1301,7 +1298,6 @@
         let diff = null;
         let trend = 'new_or_unmatched';
         if (priorQty != null) {
-          // If weekQty < priorQty, stock decreased -> more used during that period
           diff = weekQty - priorQty;
           if (diff < 0) trend = 'used_more';
           else if (diff > 0) trend = 'used_less';
@@ -1354,7 +1350,7 @@
         if (deleteBtn) deleteBtn.classList.add('hidden');
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>Save Weekly Snapshot</strong> to record this week.</td>
+            <td colspan="10" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>+ Save Snapshot</strong> to record this week.</td>
           </tr>
         `;
         return;
@@ -1388,37 +1384,37 @@
 
         let diffText = '—';
         let diffClass = 'text-slate-400';
-        let badgeHtml = `<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">Baseline</span>`;
+        let badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700 whitespace-nowrap">Baseline</span>`;
 
         if (r.diff !== null) {
           const absDiff = Math.abs(r.diff).toLocaleString('en-US', { maximumFractionDigits: 2 });
           if (r.diff < 0) {
             diffText = `-${absDiff}`;
             diffClass = 'text-rose-400 font-semibold';
-            badgeHtml = `<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">Used More (${absDiff})</span>`;
+            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">Used More (${absDiff})</span>`;
           } else if (r.diff > 0) {
             diffText = `+${absDiff}`;
             diffClass = 'text-sky-400 font-semibold';
-            badgeHtml = `<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/20">Used Less / +${absDiff}</span>`;
+            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/20 whitespace-nowrap">Used Less (+${absDiff})</span>`;
           } else {
             diffText = '0';
             diffClass = 'text-slate-300';
-            badgeHtml = `<span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">No Change</span>`;
+            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">No Change</span>`;
           }
         }
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 font-mono text-xs text-slate-300">${escapeHtml(r.itemNumber || '—')}</td>
-            <td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(r.supplier || '—')}</td>
-            <td class="py-3 px-4 font-medium text-white">${escapeHtml(r.name)}</td>
-            <td class="py-3 px-4 text-xs text-blue-300">${escapeHtml(r.category || '—')}</td>
-            <td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(r.subcategory || '—')}</td>
-            <td class="py-3 px-4 text-right text-slate-300">${priorDisplay}</td>
-            <td class="py-3 px-4 text-right font-semibold text-white">${weekDisplay}</td>
-            <td class="py-3 px-4 text-right ${diffClass}">${diffText}</td>
-            <td class="py-3 px-4 text-center">${badgeHtml}</td>
-            <td class="py-3 px-4 text-right font-medium text-white">$${r.weekValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.itemNumber || '—')}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.supplier || '—')}</td>
+            <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(r.name)}</td>
+            <td class="py-2.5 px-3 text-xs text-blue-300 whitespace-nowrap">${escapeHtml(r.category || '—')}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.subcategory || '—')}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300 whitespace-nowrap">${priorDisplay}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-white whitespace-nowrap">${weekDisplay}</td>
+            <td class="py-2.5 px-3 text-right ${diffClass} whitespace-nowrap">${diffText}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${badgeHtml}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-white whitespace-nowrap">$${r.weekValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
           </tr>
         `;
       }).join('');
@@ -2416,28 +2412,28 @@
       groupsView.classList.add('hidden');
       logsView.classList.add('hidden');
 
-      navInv.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
-      navWeeks.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
-      navCat.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
+      navInv.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap";
+      navWeeks.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap";
+      navCat.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap";
       if (navGroups) {
-        navGroups.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
+        navGroups.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap";
       }
 
       if (view === 'inventory') {
         invView.classList.remove('hidden');
-        navInv.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
+        navInv.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap";
       } else if (view === 'weeks') {
         weeksView.classList.remove('hidden');
-        navWeeks.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
+        navWeeks.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap";
         populateSnapshotDropdown();
         renderPastWeeksView();
       } else if (view === 'categories') {
         catView.classList.remove('hidden');
-        navCat.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
+        navCat.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap";
       } else if (view === 'groups' && isOwnerUser) {
         groupsView.classList.remove('hidden');
         if (navGroups) {
-          navGroups.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition";
+          navGroups.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap";
         }
         refreshScopedViews();
       } else if (view === 'logs') {
@@ -3080,24 +3076,24 @@
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3.5 px-4 font-mono text-xs text-slate-300 border-r border-slate-800/70">${escapeHtml(item.itemNumber || '—')}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-300 border-r border-slate-700/80">${escapeHtml(item.supplier || '—')}</td>
-            <td class="py-3.5 px-4 font-medium text-white">${escapeHtml(item.name)}</td>
-            <td class="py-3.5 px-4">
+            <td class="py-3 px-3 font-mono text-xs text-slate-300 border-r border-slate-800/70">${escapeHtml(item.itemNumber || '—')}</td>
+            <td class="py-3 px-3 text-xs text-slate-300 border-r border-slate-700/80">${escapeHtml(item.supplier || '—')}</td>
+            <td class="py-3 px-3 font-medium text-white">${escapeHtml(item.name)}</td>
+            <td class="py-3 px-3">
               <span class="inline-block max-w-[180px] leading-snug align-middle px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 ${escapeHtml(item.category)}
               </span>
             </td>
-            <td class="py-3.5 px-4 text-slate-300 text-xs">${escapeHtml(item.subcategory || '—')}</td>
-            <td class="py-3.5 px-4 text-right text-slate-300">$${price.toFixed(2)}</td>
-            <td class="py-3.5 px-4 text-right">
+            <td class="py-3 px-3 text-slate-300 text-xs">${escapeHtml(item.subcategory || '—')}</td>
+            <td class="py-3 px-3 text-right text-slate-300">$${price.toFixed(2)}</td>
+            <td class="py-3 px-3 text-right">
               <span class="inline-block max-w-[220px] leading-snug align-middle px-2.5 py-1 rounded-lg text-xs font-semibold ${isLow ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}">
                 ${displayQtyText} ${isLow ? '• Low' : ''}
               </span>
             </td>
-            <td class="py-3.5 px-4 text-center font-medium text-slate-300 text-xs">${minQty}</td>
-            <td class="py-3.5 px-4 text-right font-medium text-white">$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            <td class="py-3.5 px-4 text-right space-x-2">
+            <td class="py-3 px-3 text-center font-medium text-slate-300 text-xs">${minQty}</td>
+            <td class="py-3 px-3 text-right font-medium text-white">$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
               <button onclick="openItemModal('${item.id}')" class="text-xs font-medium text-blue-400 hover:text-blue-300 transition">Edit</button>
               <button onclick="deleteItem('${item.id}')" class="text-xs font-medium text-rose-400 hover:text-rose-300 transition">Delete</button>
             </td>
