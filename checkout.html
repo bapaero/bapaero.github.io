@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BAP Inventory &amp; QR Scanner | Barry Ave Plating Co.</title>
+  <title>BAP QR Scanner | Barry Ave Plating Co.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -56,8 +56,8 @@
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-900/40 border border-blue-400/20 mb-4">
           <span class="text-2xl font-extrabold tracking-tight text-white">BAP</span>
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-white">BAP Qty &amp; QR Portal</h1>
-        <p class="text-sm font-medium text-slate-400 mt-1">Barry Ave Plating Co. • Qty Adjustments &amp; QR</p>
+        <h1 class="text-2xl font-bold tracking-tight text-white">BAP QR Scanner Portal</h1>
+        <p class="text-sm font-medium text-slate-400 mt-1">Barry Ave Plating Co. • Scan-Only Qty Adjustments</p>
         <p class="text-xs text-slate-500 mt-0.5">Independent Portal • Synced with Live Inventory</p>
       </div>
 
@@ -118,9 +118,9 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP Qty &amp; QR</span>
+              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP QR Scanner</span>
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 whitespace-nowrap">
-                LIVE QTY &amp; QR
+                SCAN ONLY
               </span>
               <span id="access-scope-badge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
                 SCOPED
@@ -140,22 +140,6 @@
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-      <!-- Top Stats Overview -->
-      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3.5">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Live Inventory Items</p>
-          <p id="stat-live-items" class="text-2xl font-bold text-blue-400 mt-1">0</p>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Low Stock Alerts (&lt; Min Qty)</p>
-          <p id="stat-low-stock" class="text-2xl font-bold text-rose-400 mt-1">0</p>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 col-span-2 lg:col-span-1">
-          <p class="text-xs font-medium text-slate-400">Live Stock Value</p>
-          <p id="stat-live-value" class="text-2xl font-bold text-sky-400 mt-1">$0.00</p>
-        </div>
-      </div>
-
       <!-- Operator Name Picker + QR Scanner Bar -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-3 justify-between items-center">
         <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
@@ -175,56 +159,16 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openScannerModal()"
-            class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-indigo-900/30 transition flex items-center gap-1.5 whitespace-nowrap">
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-lg shadow-indigo-900/30 transition flex items-center gap-1.5 whitespace-nowrap">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
             </svg>
             <span>Scan Item QR</span>
           </button>
           <button type="button" onclick="openQrLabelModal()"
-            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
-            <span>Item QR Codes</span>
+            class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+            <span>Print QR Label</span>
           </button>
-        </div>
-      </div>
-
-      <!-- Search & Filter Toolbar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
-        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-          <input type="text" id="item-search-input" oninput="renderInventoryTable()" placeholder="Search item #, supplier, or name..."
-            class="flex-1 min-w-[190px] max-w-sm px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-          <select id="item-category-filter" onchange="renderInventoryTable()"
-            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[210px]">
-            <option value="">All Categories</option>
-          </select>
-        </div>
-        <div class="text-xs text-slate-400">
-          Use <strong class="text-rose-400">-</strong> or <strong class="text-sky-400">+</strong> to add or remove quantity on any item.
-        </div>
-      </div>
-
-      <!-- Inventory Quantity Table -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <th class="py-2.5 px-3 whitespace-nowrap">Item #</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Supplier</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Category</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Subcategory</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">Current Qty</th>
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">Adjust Qty</th>
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">QR</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
-              <tr>
-                <td colspan="8" class="py-12 text-center text-slate-500">Connecting to live inventory database...</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
 
@@ -268,7 +212,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">Scan Item QR Code</h3>
-          <p class="text-xs text-slate-400">Point camera at an item QR code or enter item ID / item # manually.</p>
+          <p class="text-xs text-slate-400">Scan a product QR code to add or subtract quantity.</p>
         </div>
         <button onclick="closeScannerModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
@@ -276,7 +220,7 @@
       <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[240px]"></div>
 
       <div class="flex gap-2">
-        <input type="text" id="manual-qr-lookup" placeholder="Or type item ID / Item # and press Lookup..."
+        <input type="text" id="manual-qr-lookup" placeholder="Or enter scanned code / item ID / Item #..."
           onkeydown="if(event.key==='Enter'){event.preventDefault();lookupScannedCode(this.value);}"
           class="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         <button type="button" onclick="lookupScannedCode(document.getElementById('manual-qr-lookup').value)"
@@ -285,7 +229,7 @@
         </button>
       </div>
 
-      <!-- Scanned Item Action Panel -->
+      <!-- Scanned Item Action Panel (Only shown after scanning/looking up a product) -->
       <div id="scanned-item-panel" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -294,7 +238,7 @@
             <p class="text-xs text-slate-400" id="scanned-item-cat"></p>
           </div>
           <div class="text-right">
-            <span class="text-[11px] text-slate-400 block">Live Stock Qty</span>
+            <span class="text-[11px] text-slate-400 block">Current Qty</span>
             <span id="scanned-item-qty" class="text-xl font-bold text-sky-400">0</span>
           </div>
         </div>
@@ -306,7 +250,7 @@
               class="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-blue-300 font-medium" />
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Quantity Change</label>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Quantity</label>
             <input type="number" id="scan-delta-qty" step="any" min="0.01" value="1"
               class="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500" />
           </div>
@@ -317,7 +261,7 @@
         <div class="flex flex-wrap gap-2 justify-end">
           <button type="button" onclick="applyScannedQtyChange(-1)"
             class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
-            - Check Out Qty
+            - Subtract Qty
           </button>
           <button type="button" onclick="applyScannedQtyChange(1)"
             class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
@@ -333,14 +277,14 @@
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-bold text-white">Item QR Code Label</h3>
-          <p class="text-xs text-slate-400">Select an inventory item to generate or print its QR code.</p>
+          <h3 class="text-lg font-bold text-white">Print Item QR Label</h3>
+          <p class="text-xs text-slate-400">Generate a printable QR label for a product.</p>
         </div>
         <button onclick="closeQrLabelModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-300 mb-1">Choose Item</label>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Choose Product</label>
         <select id="qr-item-select" onchange="renderSelectedItemQr()"
           class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500">
         </select>
@@ -548,12 +492,6 @@
       return scope.allowedSubKeys.has(subKey(catName, subName));
     }
 
-    function getAccessibleCategories() {
-      if (isOwnerUser) return categoriesData;
-      const scope = getAccessScopeForProfile(currentUserProfile);
-      return categoriesData.filter(c => scope.allowedCategories.has(c.name));
-    }
-
     function getAccessibleInventoryItems() {
       return inventoryItems.filter(isItemAccessible);
     }
@@ -713,52 +651,7 @@
       closeNamesModal();
     };
 
-    // ==================== ADD OR REMOVE QUANTITY ====================
-    async function adjustItemQuantityById(itemId, direction, amountOverride = null, fromScanner = false) {
-      const item = getAccessibleInventoryItems().find(i => i.id === itemId);
-      if (!item) return null;
-
-      let amount = amountOverride;
-      if (amount === null) {
-        const inputEl = document.getElementById(`qty-delta-${itemId}`);
-        amount = parseFloat(inputEl?.value);
-      }
-
-      if (Number.isNaN(amount) || amount <= 0) {
-        alert("Enter a quantity greater than 0.");
-        return null;
-      }
-
-      const currentQty = Number(item.quantity) || 0;
-      const nextQty = Math.max(0, Number((currentQty + (direction * amount)).toFixed(4)));
-      const actualCheckedOut = direction < 0 ? Math.min(currentQty, amount) : 0;
-
-      await updateDoc(doc(db, 'inventory', item.id), {
-        quantity: nextQty,
-        lastUpdatedBy: selectedOperatorName || currentUser?.email || 'Unknown',
-        updatedAt: new Date().toISOString()
-      });
-
-      if (fromScanner && direction < 0 && actualCheckedOut > 0) {
-        await recordScannerCheckout({
-          item,
-          quantityCheckedOut: actualCheckedOut,
-          remainingQty: nextQty
-        });
-      }
-
-      return nextQty;
-    }
-
-    window.handleRowQtyAdjust = async (itemId, direction) => {
-      try {
-        await adjustItemQuantityById(itemId, direction, null, false);
-      } catch (err) {
-        alert("Failed to update quantity: " + err.message);
-      }
-    };
-
-    // ==================== QR SCANNER & ITEM QR LABELS ====================
+    // ==================== SCAN-ONLY QUANTITY ADJUSTMENT ====================
     function buildItemQrPayload(item) {
       return JSON.stringify({
         app: 'bapinv',
@@ -794,7 +687,7 @@
       if (!match) {
         scannedMatchedItem = null;
         panelEl.classList.add('hidden');
-        statusEl.textContent = `No matching accessible item found for "${parsed.raw}".`;
+        statusEl.textContent = `No matching accessible product found for "${parsed.raw}".`;
         statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/10 text-rose-400 border border-rose-500/30';
         statusEl.classList.remove('hidden');
         return;
@@ -806,41 +699,53 @@
 
       document.getElementById('scanned-item-meta').textContent = `ID: ${match.id}  •  Item #: ${match.itemNumber || 'N/A'}`;
       document.getElementById('scanned-item-name').textContent = match.name || 'Unnamed Item';
-      document.getElementById('scanned-item-cat').textContent = `${match.category || 'Uncategorized'}${match.subcategory ? ' > ' + match.subcategory : ''}  •  Supplier: ${match.supplier || '—'}`;
+      document.getElementById('scanned-item-cat').textContent = `${match.category || 'Uncategorized'}${match.subcategory ? ' > ' + match.subcategory : ''}`;
       document.getElementById('scanned-item-qty').textContent = (Number(match.quantity) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
       document.getElementById('scan-operator-display').value = selectedOperatorName || currentUser?.email || 'Operator';
       document.getElementById('scan-delta-qty').value = '1';
-
-      const searchInput = document.getElementById('item-search-input');
-      if (searchInput && match.name) {
-        searchInput.value = match.name;
-        renderInventoryTable();
-      }
     };
 
     window.applyScannedQtyChange = async (direction) => {
       if (!scannedMatchedItem) return;
-      const deltaInput = parseFloat(document.getElementById('scan-delta-qty').value);
+      const item = getAccessibleInventoryItems().find(i => i.id === scannedMatchedItem.id) || scannedMatchedItem;
+      const amount = parseFloat(document.getElementById('scan-delta-qty').value);
       const statusEl = document.getElementById('scan-status-msg');
-      if (Number.isNaN(deltaInput) || deltaInput <= 0) {
+
+      if (Number.isNaN(amount) || amount <= 0) {
         statusEl.textContent = "Enter a quantity greater than 0.";
         statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/10 text-rose-400 border border-rose-500/30';
         statusEl.classList.remove('hidden');
         return;
       }
 
+      const currentQty = Number(item.quantity) || 0;
+      const nextQty = Math.max(0, Number((currentQty + (direction * amount)).toFixed(4)));
+      const actualCheckedOut = direction < 0 ? Math.min(currentQty, amount) : 0;
+
       try {
-        const nextQty = await adjustItemQuantityById(scannedMatchedItem.id, direction, deltaInput, true);
-        if (nextQty === null) return;
-        scannedMatchedItem = { ...scannedMatchedItem, quantity: nextQty };
+        await updateDoc(doc(db, 'inventory', item.id), {
+          quantity: nextQty,
+          lastUpdatedBy: selectedOperatorName || currentUser?.email || 'Unknown',
+          updatedAt: new Date().toISOString()
+        });
+
+        if (direction < 0 && actualCheckedOut > 0) {
+          await recordScannerCheckout({
+            item,
+            quantityCheckedOut: actualCheckedOut,
+            remainingQty: nextQty
+          });
+        }
+
+        scannedMatchedItem = { ...item, quantity: nextQty };
         document.getElementById('scanned-item-qty').textContent = nextQty.toLocaleString('en-US', { maximumFractionDigits: 2 });
         statusEl.textContent = direction < 0
-          ? `Checked out ${deltaInput} of "${scannedMatchedItem.name}" (${nextQty} remaining).`
-          : `Added ${deltaInput} to "${scannedMatchedItem.name}" (${nextQty} total).`;
+          ? `Subtracted ${amount} from "${item.name}" (${nextQty} remaining).`
+          : `Added ${amount} to "${item.name}" (${nextQty} total).`;
         statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-sky-500/10 text-sky-300 border border-sky-500/30';
         statusEl.classList.remove('hidden');
       } catch (err) {
-        statusEl.textContent = "Failed to update item quantity: " + err.message;
+        statusEl.textContent = "Failed to update quantity: " + err.message;
         statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/10 text-rose-400 border border-rose-500/30';
         statusEl.classList.remove('hidden');
       }
@@ -1083,8 +988,6 @@
           categoriesData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
           updateAccessBadge();
-          populateCategoryFilter();
-          renderInventoryTable();
         });
       }
 
@@ -1092,16 +995,19 @@
         unsubscribeGroups = onSnapshot(collection(db, 'categoryGroups'), (snapshot) => {
           categoryGroupsData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           updateAccessBadge();
-          populateCategoryFilter();
-          renderInventoryTable();
         });
       }
 
       if (!unsubscribeItems) {
         unsubscribeItems = onSnapshot(query(collection(db, 'inventory'), orderBy('name')), (snapshot) => {
           inventoryItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          updateTopStats();
-          renderInventoryTable();
+          if (scannedMatchedItem) {
+            const refreshed = inventoryItems.find(it => it.id === scannedMatchedItem.id);
+            if (refreshed) {
+              scannedMatchedItem = refreshed;
+              document.getElementById('scanned-item-qty').textContent = (Number(refreshed.quantity) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+            }
+          }
         });
       }
 
@@ -1126,105 +1032,12 @@
       }
     }
 
-    function populateCategoryFilter() {
-      const catSelect = document.getElementById('item-category-filter');
-      if (!catSelect) return;
-      const prev = catSelect.value;
-      const cats = getAccessibleCategories();
-      catSelect.innerHTML = `<option value="">All Categories</option>` +
-        cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-      if (cats.some(c => c.name === prev)) {
-        catSelect.value = prev;
-      }
-    }
-
-    function updateTopStats() {
-      const accessibleLive = getAccessibleInventoryItems();
-      const liveVal = accessibleLive.reduce((sum, it) => sum + ((Number(it.price) || 0) * (Number(it.quantity) || 0)), 0);
-      const lowStock = accessibleLive.filter(it => (Number(it.quantity) || 0) < (Number(it.minQty ?? 10) || 0)).length;
-
-      document.getElementById('stat-live-items').textContent = accessibleLive.length;
-      document.getElementById('stat-low-stock').textContent = lowStock;
-      document.getElementById('stat-live-value').textContent = '$' + liveVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
     function formatTimestamp(isoString) {
       if (!isoString) return '—';
       const d = new Date(isoString);
       if (Number.isNaN(d.getTime())) return isoString;
       return `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
     }
-
-    window.renderInventoryTable = () => {
-      const tbody = document.getElementById('inventory-tbody');
-      if (!tbody) return;
-
-      const search = (document.getElementById('item-search-input')?.value || '').toLowerCase().trim();
-      const catFilter = document.getElementById('item-category-filter')?.value || '';
-
-      const items = getAccessibleInventoryItems().filter(item => {
-        const matchesSearch =
-          !search ||
-          (item.name || '').toLowerCase().includes(search) ||
-          (item.itemNumber || '').toLowerCase().includes(search) ||
-          (item.supplier || '').toLowerCase().includes(search) ||
-          (item.category || '').toLowerCase().includes(search) ||
-          (item.subcategory || '').toLowerCase().includes(search);
-        const matchesCat = !catFilter || item.category === catFilter;
-        return matchesSearch && matchesCat;
-      });
-
-      if (items.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" class="py-12 text-center text-slate-500">No inventory items found.</td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = items.map(item => {
-        const qty = Number(item.quantity) || 0;
-        const minQty = Number(item.minQty ?? 10) || 0;
-        const isLow = qty < minQty;
-        const qtyDisplay = qty.toLocaleString('en-US', { maximumFractionDigits: 2 });
-
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.itemNumber || '—')}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.supplier || '—')}</td>
-            <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(item.name || 'Unnamed')}</td>
-            <td class="py-2.5 px-3 text-xs text-blue-300 whitespace-nowrap">${escapeHtml(item.category || '—')}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.subcategory || '—')}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isLow ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}">
-                ${qtyDisplay}
-              </span>
-            </td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="handleRowQtyAdjust('${item.id}', -1)" title="Remove quantity"
-                  class="w-7 h-7 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 font-bold text-sm leading-none transition">
-                  -
-                </button>
-                <input type="number" id="qty-delta-${item.id}" step="any" min="0.01" value="1"
-                  class="w-16 px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-center text-white focus:outline-none focus:border-blue-500" />
-                <button type="button" onclick="handleRowQtyAdjust('${item.id}', 1)" title="Add quantity"
-                  class="w-7 h-7 rounded-lg bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30 font-bold text-sm leading-none transition">
-                  +
-                </button>
-              </div>
-            </td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <button type="button" onclick="openQrLabelModal('${item.id}')"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-medium border border-slate-700 transition">
-                QR
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    };
 
     function renderRecentsTable() {
       const tbody = document.getElementById('recents-tbody');
