@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BAP Weekly History &amp; QR Scanner | Barry Ave Plating Co.</title>
+  <title>BAP Inventory &amp; QR Scanner | Barry Ave Plating Co.</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
@@ -57,8 +56,8 @@
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-900/40 border border-blue-400/20 mb-4">
           <span class="text-2xl font-extrabold tracking-tight text-white">BAP</span>
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-white">BAP Weekly History</h1>
-        <p class="text-sm font-medium text-slate-400 mt-1">Barry Ave Plating Co. • Usage, Snapshots &amp; QR</p>
+        <h1 class="text-2xl font-bold tracking-tight text-white">BAP Qty &amp; QR Portal</h1>
+        <p class="text-sm font-medium text-slate-400 mt-1">Barry Ave Plating Co. • Qty Adjustments &amp; QR</p>
         <p class="text-xs text-slate-500 mt-0.5">Independent Portal • Synced with Live Inventory</p>
       </div>
 
@@ -86,7 +85,7 @@
         </div>
         <button type="submit" id="auth-submit-btn"
           class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center justify-center gap-2 mt-2">
-          <span>Sign In to Weekly History</span>
+          <span>Sign In to Portal</span>
         </button>
       </form>
     </div>
@@ -99,7 +98,7 @@
         ...
       </div>
       <h2 class="text-xl font-bold text-white mb-2">Account Pending Approval</h2>
-      <p class="text-sm text-slate-400 mb-6">Your registration has been recorded. An administrator must approve your account before you can view weekly inventory history.</p>
+      <p class="text-sm text-slate-400 mb-6">Your registration has been recorded. An administrator must approve your account before you can access this portal.</p>
       <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 mb-6 text-xs text-slate-300">
         Signed in as: <span id="pending-email-display" class="font-medium text-blue-400"></span>
       </div>
@@ -109,7 +108,7 @@
     </div>
   </div>
 
-  <!-- ==================== MAIN STANDALONE WEEKLY HISTORY APP ==================== -->
+  <!-- ==================== MAIN STANDALONE APP ==================== -->
   <div id="app-screen" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -119,9 +118,9 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP Weekly History</span>
+              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP Qty &amp; QR</span>
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 whitespace-nowrap">
-                HISTORY &amp; QR
+                LIVE QTY &amp; QR
               </span>
               <span id="access-scope-badge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
                 SCOPED
@@ -140,22 +139,18 @@
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
       <!-- Top Stats Overview -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Saved Weekly Snapshots</p>
-          <p id="stat-total-weeks" class="text-2xl font-bold text-white mt-1">0</p>
-        </div>
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3.5">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
           <p class="text-xs font-medium text-slate-400">Live Inventory Items</p>
           <p id="stat-live-items" class="text-2xl font-bold text-blue-400 mt-1">0</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs font-medium text-slate-400">Selected Week Value</p>
-          <p id="stat-week-value" class="text-2xl font-bold text-indigo-400 mt-1">$0.00</p>
+          <p class="text-xs font-medium text-slate-400">Low Stock Alerts (&lt; Min Qty)</p>
+          <p id="stat-low-stock" class="text-2xl font-bold text-rose-400 mt-1">0</p>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 col-span-2 lg:col-span-1">
           <p class="text-xs font-medium text-slate-400">Live Stock Value</p>
           <p id="stat-live-value" class="text-2xl font-bold text-sky-400 mt-1">$0.00</p>
         </div>
@@ -164,7 +159,7 @@
       <!-- Operator Name Picker + QR Scanner Bar -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-3 justify-between items-center">
         <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-          <label for="operator-name-select" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Operator Name:</label>
+          <label for="operator-name-select" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Name:</label>
           <select id="operator-name-select" onchange="handleOperatorChange()"
             class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500 min-w-[180px]">
             <option value="">Select a name...</option>
@@ -193,68 +188,22 @@
         </div>
       </div>
 
-      <!-- Filter & Snapshot Action Toolbar -->
+      <!-- Search & Filter Toolbar -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
         <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-          <select id="week-snapshot-select" onchange="renderPastWeeksView()"
-            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500 max-w-[240px]">
-            <option value="">Select a saved week...</option>
-          </select>
-          <input type="text" id="week-search-input" oninput="renderPastWeeksView()" placeholder="Search item, supplier, or category..."
-            class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-          <select id="week-category-filter" onchange="renderPastWeeksView()"
-            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[190px]">
+          <input type="text" id="item-search-input" oninput="renderInventoryTable()" placeholder="Search item #, supplier, or name..."
+            class="flex-1 min-w-[190px] max-w-sm px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <select id="item-category-filter" onchange="renderInventoryTable()"
+            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[210px]">
             <option value="">All Categories</option>
           </select>
-          <select id="week-usage-filter" onchange="renderPastWeeksView()"
-            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500">
-            <option value="all">All Usage</option>
-            <option value="used_more">Used More</option>
-            <option value="used_less">Used Less / +Qty</option>
-            <option value="unchanged">No Change</option>
-          </select>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openSnapshotModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center gap-1 whitespace-nowrap">
-            <span>+ Save Snapshot</span>
-          </button>
-          <button type="button" onclick="exportPastWeekToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
-            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            <span>Export Excel</span>
-          </button>
-          <button type="button" id="delete-week-btn" onclick="deleteSelectedSnapshot()" class="hidden px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium rounded-xl border border-rose-500/30 transition whitespace-nowrap">
-            Delete Week
-          </button>
+        <div class="text-xs text-slate-400">
+          Use <strong class="text-rose-400">-</strong> or <strong class="text-sky-400">+</strong> to add or remove quantity on any item.
         </div>
       </div>
 
-      <!-- Selected Week Comparison Banner -->
-      <div id="week-comparison-banner" class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="min-w-0">
-          <span class="text-slate-400 block">Selected Snapshot</span>
-          <span id="week-meta-label" class="text-white font-semibold text-xs sm:text-sm mt-0.5 block truncate">No snapshot selected</span>
-        </div>
-        <div class="min-w-0">
-          <span class="text-slate-400 block">Compared Against</span>
-          <span id="week-baseline-label" class="text-blue-300 font-semibold text-xs sm:text-sm mt-0.5 block truncate">—</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block">Items Used More</span>
-          <span id="week-used-more-count" class="text-rose-400 font-bold text-xs sm:text-sm mt-0.5 block">0</span>
-        </div>
-        <div>
-          <span class="text-slate-400 block">Items Used Less / Increased</span>
-          <span id="week-used-less-count" class="text-sky-400 font-bold text-xs sm:text-sm mt-0.5 block">0</span>
-        </div>
-      </div>
-
-      <!-- Notes Display (if snapshot has notes) -->
-      <div id="week-notes-banner" class="hidden bg-slate-900/70 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-300">
-        <span class="font-semibold text-blue-400">Snapshot Notes:</span> <span id="week-notes-text"></span>
-      </div>
-
-      <!-- Past Week Comparison Table -->
+      <!-- Inventory Quantity Table -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -265,57 +214,52 @@
                 <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Category</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Subcategory</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">Prior Qty</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">Week Qty</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">Qty Diff</th>
-                <th class="py-2.5 px-3 text-center whitespace-nowrap">Usage Trend</th>
-                <th class="py-2.5 px-3 text-right whitespace-nowrap">Week Value</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Current Qty</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">Adjust Qty</th>
                 <th class="py-2.5 px-3 text-center whitespace-nowrap">QR</th>
               </tr>
             </thead>
-            <tbody id="weeks-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
+            <tbody id="inventory-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
               <tr>
-                <td colspan="11" class="py-12 text-center text-slate-500">Connecting to live inventory database...</td>
+                <td colspan="8" class="py-12 text-center text-slate-500">Connecting to live inventory database...</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
+
+      <!-- ==================== RECENTS SECTION BELOW ==================== -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Recents</h2>
+            <p class="text-xs text-slate-400">Recent quantity additions, deductions, and QR scans.</p>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-300 border border-blue-500/20">
+            LIVE FEED
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-3 whitespace-nowrap">Time</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Item</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Action</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Details</th>
+              </tr>
+            </thead>
+            <tbody id="recents-tbody" class="divide-y divide-slate-800/70 text-xs">
+              <tr>
+                <td colspan="5" class="py-8 text-center text-slate-500">No recent quantity changes yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
-  </div>
-
-  <!-- ==================== SAVE WEEKLY SNAPSHOT MODAL ==================== -->
-  <div id="snapshot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="text-lg font-bold text-white">Save Weekly Snapshot</h3>
-          <p class="text-xs text-slate-400">Captures all live inventory items into a new weekly record.</p>
-        </div>
-        <button onclick="closeSnapshotModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-
-      <form id="snapshot-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Week Label *</label>
-          <input type="text" id="snapshot-week-label" required placeholder="e.g., Week of Dec 7, 2026"
-            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Notes (Optional)</label>
-          <input type="text" id="snapshot-notes" placeholder="e.g., End-of-week count before chemical delivery"
-            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-          <button type="button" onclick="closeSnapshotModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
-            Cancel
-          </button>
-          <button type="submit" id="snapshot-submit-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">
-            Save Snapshot
-          </button>
-        </div>
-      </form>
-    </div>
   </div>
 
   <!-- ==================== QR CODE SCANNER MODAL ==================== -->
@@ -357,7 +301,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Selected Operator</label>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Selected Name</label>
             <input type="text" id="scan-operator-display" readonly
               class="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-blue-300 font-medium" />
           </div>
@@ -373,11 +317,11 @@
         <div class="flex flex-wrap gap-2 justify-end">
           <button type="button" onclick="applyScannedQtyChange(-1)"
             class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
-            - Log Usage (Deduct)
+            - Remove Qty
           </button>
           <button type="button" onclick="applyScannedQtyChange(1)"
             class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
-            + Restock (Add)
+            + Add Qty
           </button>
         </div>
       </div>
@@ -419,19 +363,19 @@
     </div>
   </div>
 
-  <!-- ==================== MANAGE OPERATOR NAMES MODAL ==================== -->
+  <!-- ==================== MANAGE SELECTABLE NAMES MODAL ==================== -->
   <div id="names-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">Selectable Names</h3>
-          <p class="text-xs text-slate-400">Saved in Firestore so staff can pick their name before scanning or saving.</p>
+          <p class="text-xs text-slate-400">Saved in Firestore so anyone can choose their name.</p>
         </div>
         <button onclick="closeNamesModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
       <form id="add-name-form" class="flex gap-2">
-        <input type="text" id="new-operator-name" required placeholder="Enter full name..."
+        <input type="text" id="new-operator-name" required placeholder="Enter name..."
           class="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
           Add
@@ -468,7 +412,8 @@
       deleteDoc, 
       onSnapshot,
       query,
-      orderBy
+      orderBy,
+      limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -481,9 +426,9 @@
       measurementId: "G-KSQ7SVTY0G"
     };
 
-    const historyApp = initializeApp(firebaseConfig, "weeklyHistoryPortal");
-    const auth = getAuth(historyApp);
-    const db = getFirestore(historyApp, "items");
+    const portalApp = initializeApp(firebaseConfig, "bapQtyQrPortal");
+    const auth = getAuth(portalApp);
+    const db = getFirestore(portalApp, "items");
 
     const OWNER_EMAILS = [
       "bwat3513@gmail.com"
@@ -496,7 +441,7 @@
       "Kir"
     ];
 
-    const OPERATOR_STORAGE_KEY = "bap_weekly_history_selected_operator";
+    const OPERATOR_STORAGE_KEY = "bap_qty_qr_selected_name";
 
     let authMode = 'login';
     let currentUser = null;
@@ -507,8 +452,8 @@
     let inventoryItems = [];
     let categoriesData = [];
     let categoryGroupsData = [];
-    let weeklySnapshots = [];
     let operatorNamesDocs = [];
+    let recentLogs = [];
     let selectedOperatorName = localStorage.getItem(OPERATOR_STORAGE_KEY) || '';
 
     let scannedMatchedItem = null;
@@ -517,8 +462,8 @@
     let unsubscribeItems = null;
     let unsubscribeCategories = null;
     let unsubscribeGroups = null;
-    let unsubscribeSnapshots = null;
     let unsubscribeNames = null;
+    let unsubscribeRecents = null;
     let unsubscribeUserDoc = null;
 
     function subKey(catName, subName) {
@@ -614,11 +559,6 @@
       return inventoryItems.filter(isItemAccessible);
     }
 
-    function getActorLabel() {
-      const base = currentUser?.email || auth.currentUser?.email || 'Unknown User';
-      return selectedOperatorName ? `${selectedOperatorName} (${base})` : base;
-    }
-
     function updateAccessBadge() {
       const badge = document.getElementById('access-scope-badge');
       if (!badge) return;
@@ -638,14 +578,14 @@
     async function writeActivityLog({ type, action, target, details }) {
       const actorEmail = currentUser?.email || auth.currentUser?.email || 'Unknown User';
       const actorUid = currentUser?.uid || auth.currentUser?.uid || 'unknown';
-      const namePrefix = selectedOperatorName ? `[Person: ${selectedOperatorName}] ` : '';
+      const chosenName = selectedOperatorName || null;
       try {
         await addDoc(collection(db, 'activityLogs'), {
           type,
           action,
           target,
-          details: `[Weekly History Portal] ${namePrefix}${details}`,
-          operatorName: selectedOperatorName || null,
+          details,
+          operatorName: chosenName,
           userEmail: actorEmail,
           userId: actorUid,
           timestamp: new Date().toISOString()
@@ -772,6 +712,50 @@
       closeNamesModal();
     };
 
+    // ==================== ADD OR REMOVE QUANTITY ====================
+    async function adjustItemQuantityById(itemId, direction, amountOverride = null, sourceLabel = 'Qty Control') {
+      const item = getAccessibleInventoryItems().find(i => i.id === itemId);
+      if (!item) return null;
+
+      let amount = amountOverride;
+      if (amount === null) {
+        const inputEl = document.getElementById(`qty-delta-${itemId}`);
+        amount = parseFloat(inputEl?.value);
+      }
+
+      if (Number.isNaN(amount) || amount <= 0) {
+        alert("Enter a quantity greater than 0.");
+        return null;
+      }
+
+      const currentQty = Number(item.quantity) || 0;
+      const nextQty = Math.max(0, Number((currentQty + (direction * amount)).toFixed(4)));
+
+      await updateDoc(doc(db, 'inventory', item.id), {
+        quantity: nextQty,
+        lastUpdatedBy: selectedOperatorName || currentUser?.email || 'Unknown',
+        updatedAt: new Date().toISOString()
+      });
+
+      const verb = direction < 0 ? 'Removed' : 'Added';
+      await writeActivityLog({
+        type: 'inventory',
+        action: direction < 0 ? 'Qty Removed' : 'Qty Added',
+        target: item.name || item.id,
+        details: `${verb} ${amount} via ${sourceLabel} (${currentQty} -> ${nextQty})`
+      });
+
+      return nextQty;
+    }
+
+    window.handleRowQtyAdjust = async (itemId, direction) => {
+      try {
+        await adjustItemQuantityById(itemId, direction, null, 'Table');
+      } catch (err) {
+        alert("Failed to update quantity: " + err.message);
+      }
+    };
+
     // ==================== QR SCANNER & ITEM QR LABELS ====================
     function buildItemQrPayload(item) {
       return JSON.stringify({
@@ -825,11 +809,10 @@
       document.getElementById('scan-operator-display').value = selectedOperatorName || currentUser?.email || 'Operator';
       document.getElementById('scan-delta-qty').value = '1';
 
-      // Highlight matching item in the table filter
-      const searchInput = document.getElementById('week-search-input');
+      const searchInput = document.getElementById('item-search-input');
       if (searchInput && match.name) {
         searchInput.value = match.name;
-        renderPastWeeksView();
+        renderInventoryTable();
       }
     };
 
@@ -844,27 +827,12 @@
         return;
       }
 
-      const currentQty = Number(scannedMatchedItem.quantity) || 0;
-      const signedDelta = direction * deltaInput;
-      const nextQty = Math.max(0, Number((currentQty + signedDelta).toFixed(4)));
-
       try {
-        await updateDoc(doc(db, 'inventory', scannedMatchedItem.id), {
-          quantity: nextQty,
-          lastScannedBy: selectedOperatorName || currentUser?.email || 'Unknown',
-          lastUpdated: new Date().toISOString()
-        });
-
-        await writeActivityLog({
-          type: 'inventory',
-          action: direction < 0 ? 'QR Usage Logged' : 'QR Restock Logged',
-          target: scannedMatchedItem.name,
-          details: `${direction < 0 ? 'Deducted' : 'Added'} ${deltaInput} (${currentQty} -> ${nextQty}) via QR scanner`
-        });
-
+        const nextQty = await adjustItemQuantityById(scannedMatchedItem.id, direction, deltaInput, 'QR Scanner');
+        if (nextQty === null) return;
         scannedMatchedItem = { ...scannedMatchedItem, quantity: nextQty };
         document.getElementById('scanned-item-qty').textContent = nextQty.toLocaleString('en-US', { maximumFractionDigits: 2 });
-        statusEl.textContent = `Updated "${scannedMatchedItem.name}" quantity to ${nextQty} (${getActorLabel()}).`;
+        statusEl.textContent = `Updated "${scannedMatchedItem.name}" quantity to ${nextQty}.`;
         statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-sky-500/10 text-sky-300 border border-sky-500/30';
         statusEl.classList.remove('hidden');
       } catch (err) {
@@ -976,7 +944,7 @@
       if (mode === 'login') {
         loginTab.className = "py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition";
         regTab.className = "py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition";
-        submitBtn.innerHTML = `<span>Sign In to Weekly History</span>`;
+        submitBtn.innerHTML = `<span>Sign In to Portal</span>`;
       } else {
         regTab.className = "py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition";
         loginTab.className = "py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition";
@@ -1032,8 +1000,8 @@
       if (unsubscribeItems) { unsubscribeItems(); unsubscribeItems = null; }
       if (unsubscribeCategories) { unsubscribeCategories(); unsubscribeCategories = null; }
       if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
-      if (unsubscribeSnapshots) { unsubscribeSnapshots(); unsubscribeSnapshots = null; }
       if (unsubscribeNames) { unsubscribeNames(); unsubscribeNames = null; }
+      if (unsubscribeRecents) { unsubscribeRecents(); unsubscribeRecents = null; }
       if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
     }
 
@@ -1044,7 +1012,7 @@
           type: 'auth',
           action: 'Logged Out',
           target: currentUser.email,
-          details: 'Signed out of Weekly History Portal'
+          details: 'Signed out of Qty & QR Portal'
         });
       }
       cleanupListeners();
@@ -1052,8 +1020,8 @@
       currentUser = null;
       currentUserProfile = null;
       isOwnerUser = false;
-      weeklySnapshots = [];
       inventoryItems = [];
+      recentLogs = [];
       await signOut(auth);
     };
 
@@ -1101,7 +1069,7 @@
                 type: 'auth',
                 action: 'Logged In',
                 target: user.email,
-                details: 'Started session on Weekly History Portal'
+                details: 'Started session on Qty & QR Portal'
               });
             }
           } else {
@@ -1115,8 +1083,8 @@
         currentUser = null;
         currentUserProfile = null;
         isOwnerUser = false;
-        weeklySnapshots = [];
         inventoryItems = [];
+        recentLogs = [];
         lastLoggedSessionUid = null;
         document.getElementById('app-screen').classList.add('hidden');
         document.getElementById('pending-screen').classList.add('hidden');
@@ -1132,7 +1100,7 @@
             .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
           updateAccessBadge();
           populateCategoryFilter();
-          renderPastWeeksView();
+          renderInventoryTable();
         });
       }
 
@@ -1141,7 +1109,7 @@
           categoryGroupsData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           updateAccessBadge();
           populateCategoryFilter();
-          renderPastWeeksView();
+          renderInventoryTable();
         });
       }
 
@@ -1149,16 +1117,7 @@
         unsubscribeItems = onSnapshot(query(collection(db, 'inventory'), orderBy('name')), (snapshot) => {
           inventoryItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           updateTopStats();
-          renderPastWeeksView();
-        });
-      }
-
-      if (!unsubscribeSnapshots) {
-        unsubscribeSnapshots = onSnapshot(query(collection(db, 'weeklySnapshots'), orderBy('createdAt', 'desc')), (snapshot) => {
-          weeklySnapshots = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          populateSnapshotDropdown();
-          updateTopStats();
-          renderPastWeeksView();
+          renderInventoryTable();
         });
       }
 
@@ -1174,10 +1133,20 @@
           }
         });
       }
+
+      if (!unsubscribeRecents) {
+        unsubscribeRecents = onSnapshot(query(collection(db, 'activityLogs'), orderBy('timestamp', 'desc'), limit(40)), (snapshot) => {
+          recentLogs = snapshot.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(entry => entry.type === 'inventory')
+            .slice(0, 15);
+          renderRecentsTable();
+        });
+      }
     }
 
     function populateCategoryFilter() {
-      const catSelect = document.getElementById('week-category-filter');
+      const catSelect = document.getElementById('item-category-filter');
       if (!catSelect) return;
       const prev = catSelect.value;
       const cats = getAccessibleCategories();
@@ -1191,592 +1160,126 @@
     function updateTopStats() {
       const accessibleLive = getAccessibleInventoryItems();
       const liveVal = accessibleLive.reduce((sum, it) => sum + ((Number(it.price) || 0) * (Number(it.quantity) || 0)), 0);
+      const lowStock = accessibleLive.filter(it => (Number(it.quantity) || 0) < (Number(it.minQty ?? 10) || 0)).length;
 
-      document.getElementById('stat-total-weeks').textContent = weeklySnapshots.length;
       document.getElementById('stat-live-items').textContent = accessibleLive.length;
+      document.getElementById('stat-low-stock').textContent = lowStock;
       document.getElementById('stat-live-value').textContent = '$' + liveVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    // ==================== SNAPSHOT MODAL & SAVING ====================
-    window.openSnapshotModal = () => {
-      const modal = document.getElementById('snapshot-modal');
-      const weekInput = document.getElementById('snapshot-week-label');
-      const notesInput = document.getElementById('snapshot-notes');
-      const now = new Date();
-      weekInput.value = `Week of ${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
-      notesInput.value = '';
-      modal.classList.remove('hidden');
-      setTimeout(() => weekInput.focus(), 50);
-    };
-
-    window.closeSnapshotModal = () => {
-      document.getElementById('snapshot-modal').classList.add('hidden');
-    };
-
-    document.getElementById('snapshot-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const weekLabel = document.getElementById('snapshot-week-label').value.trim();
-      const notes = document.getElementById('snapshot-notes').value.trim();
-      if (!weekLabel) return;
-
-      const btn = document.getElementById('snapshot-submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
-
-      try {
-        const accessible = getAccessibleInventoryItems();
-        const snapshotItems = accessible.map(item => ({
-          sourceId: item.id,
-          itemNumber: item.itemNumber || '',
-          supplier: item.supplier || '',
-          name: item.name || '',
-          category: item.category || '',
-          subcategory: item.subcategory || '',
-          unitType: item.unitType || 'Unit',
-          price: Number(item.price) || 0,
-          minQty: Number(item.minQty ?? 10) || 0,
-          quantity: Number(item.quantity) || 0,
-          cases: item.cases ?? null,
-          qtyPerCase: item.qtyPerCase ?? null,
-          looseUnits: item.looseUnits ?? null,
-          rolls: item.rolls ?? null,
-          lbsPerRoll: item.lbsPerRoll ?? null
-        }));
-
-        const docRef = await addDoc(collection(db, 'weeklySnapshots'), {
-          weekLabel,
-          notes,
-          items: snapshotItems,
-          createdBy: getActorLabel(),
-          operatorName: selectedOperatorName || null,
-          createdAt: new Date().toISOString()
-        });
-
-        await writeActivityLog({
-          type: 'inventory',
-          action: 'Weekly Snapshot Saved',
-          target: weekLabel,
-          details: `Recorded snapshot "${weekLabel}" with ${snapshotItems.length} item(s)`
-        });
-
-        closeSnapshotModal();
-        populateSnapshotDropdown(docRef.id);
-        renderPastWeeksView();
-      } catch (err) {
-        alert("Failed to save weekly snapshot: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Save Snapshot';
-      }
-    });
-
-    function getSortedSnapshotsNewestFirst() {
-      return [...weeklySnapshots].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-    }
-
-    function populateSnapshotDropdown(preferredId = null) {
-      const select = document.getElementById('week-snapshot-select');
-      if (!select) return;
-      const sorted = getSortedSnapshotsNewestFirst();
-      const prevVal = preferredId || select.value;
-
-      if (sorted.length === 0) {
-        select.innerHTML = `<option value="">No saved weeks yet</option>`;
-        return;
-      }
-
-      select.innerHTML = sorted.map((snap, idx) => {
-        const count = Array.isArray(snap.items) ? snap.items.filter(isItemAccessible).length : 0;
-        const tag = idx === 0 ? ' (Latest)' : '';
-        return `<option value="${snap.id}">${escapeHtml(snap.weekLabel)}${tag} — ${count} items</option>`;
-      }).join('');
-
-      if (prevVal && sorted.some(s => s.id === prevVal)) {
-        select.value = prevVal;
-      } else {
-        select.value = sorted[0].id;
-      }
-    }
-
-    function buildItemLookupMap(itemsList) {
-      const map = new Map();
-      (itemsList || []).forEach(it => {
-        const key = it.sourceId || `${(it.itemNumber || '').trim().toLowerCase()}||${(it.name || '').trim().toLowerCase()}`;
-        map.set(key, it);
-      });
-      return map;
-    }
-
-    function getComparisonRowsForSelectedWeek() {
-      const sorted = getSortedSnapshotsNewestFirst();
-      if (sorted.length === 0) {
-        return { selectedSnap: null, baselineLabel: '—', allRows: [], rows: [] };
-      }
-
-      const selectedId = document.getElementById('week-snapshot-select')?.value || sorted[0].id;
-      const idx = sorted.findIndex(s => s.id === selectedId);
-      const selectedSnap = idx >= 0 ? sorted[idx] : sorted[0];
-      const activeIdx = idx >= 0 ? idx : 0;
-
-      const olderSnap = activeIdx + 1 < sorted.length ? sorted[activeIdx + 1] : null;
-      const baselineLabel = olderSnap
-        ? `Previous Snapshot (${olderSnap.weekLabel})`
-        : 'Current Live Inventory (No older snapshot yet)';
-
-      const olderMap = buildItemLookupMap(
-        olderSnap
-          ? (olderSnap.items || []).filter(isItemAccessible)
-          : getAccessibleInventoryItems()
-      );
-
-      const snapItems = (selectedSnap.items || []).filter(isItemAccessible);
-      const search = (document.getElementById('week-search-input')?.value || '').toLowerCase().trim();
-      const catFilter = document.getElementById('week-category-filter')?.value || '';
-      const usageFilter = document.getElementById('week-usage-filter')?.value || 'all';
-
-      const rows = snapItems.map(item => {
-        const key = item.sourceId || `${(item.itemNumber || '').trim().toLowerCase()}||${(item.name || '').trim().toLowerCase()}`;
-        const prior = olderMap.get(key);
-        const weekQty = Number(item.quantity) || 0;
-        const priorQty = prior != null ? (Number(prior.quantity) || 0) : null;
-        const price = Number(item.price) || 0;
-
-        let diff = null;
-        let trend = 'new_or_unmatched';
-        if (priorQty != null) {
-          diff = weekQty - priorQty;
-          if (diff < 0) trend = 'used_more';
-          else if (diff > 0) trend = 'used_less';
-          else trend = 'unchanged';
-        }
-
-        return {
-          ...item,
-          weekQty,
-          priorQty,
-          diff,
-          trend,
-          weekValue: weekQty * price
-        };
-      });
-
-      const filtered = rows.filter(r => {
-        const matchesSearch =
-          !search ||
-          (r.name || '').toLowerCase().includes(search) ||
-          (r.itemNumber || '').toLowerCase().includes(search) ||
-          (r.supplier || '').toLowerCase().includes(search) ||
-          (r.category || '').toLowerCase().includes(search) ||
-          (r.subcategory || '').toLowerCase().includes(search);
-
-        const matchesCat = !catFilter || r.category === catFilter;
-        const matchesUsage = usageFilter === 'all' || r.trend === usageFilter;
-        return matchesSearch && matchesCat && matchesUsage;
-      });
-
-      return { selectedSnap, baselineLabel, allRows: rows, rows: filtered };
     }
 
     function formatTimestamp(isoString) {
       if (!isoString) return '—';
       const d = new Date(isoString);
       if (Number.isNaN(d.getTime())) return isoString;
-      return `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      return `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
     }
 
-    window.renderPastWeeksView = () => {
-      const tbody = document.getElementById('weeks-tbody');
-      const deleteBtn = document.getElementById('delete-week-btn');
-      const metaLabel = document.getElementById('week-meta-label');
-      const baseLabel = document.getElementById('week-baseline-label');
-      const moreCountEl = document.getElementById('week-used-more-count');
-      const lessCountEl = document.getElementById('week-used-less-count');
-      const weekValEl = document.getElementById('stat-week-value');
-      const notesBanner = document.getElementById('week-notes-banner');
-      const notesText = document.getElementById('week-notes-text');
-
+    window.renderInventoryTable = () => {
+      const tbody = document.getElementById('inventory-tbody');
       if (!tbody) return;
 
-      const { selectedSnap, baselineLabel, allRows = [], rows } = getComparisonRowsForSelectedWeek();
+      const search = (document.getElementById('item-search-input')?.value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('item-category-filter')?.value || '';
 
-      if (!selectedSnap) {
-        metaLabel.textContent = 'No snapshot selected';
-        baseLabel.textContent = '—';
-        moreCountEl.textContent = '0';
-        lessCountEl.textContent = '0';
-        weekValEl.textContent = '$0.00';
-        notesBanner?.classList.add('hidden');
-        if (deleteBtn) deleteBtn.classList.add('hidden');
+      const items = getAccessibleInventoryItems().filter(item => {
+        const matchesSearch =
+          !search ||
+          (item.name || '').toLowerCase().includes(search) ||
+          (item.itemNumber || '').toLowerCase().includes(search) ||
+          (item.supplier || '').toLowerCase().includes(search) ||
+          (item.category || '').toLowerCase().includes(search) ||
+          (item.subcategory || '').toLowerCase().includes(search);
+        const matchesCat = !catFilter || item.category === catFilter;
+        return matchesSearch && matchesCat;
+      });
+
+      if (items.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>+ Save Snapshot</strong> to record this week, or click <strong>Scan Item QR</strong> to log usage.</td>
+            <td colspan="8" class="py-12 text-center text-slate-500">No inventory items found.</td>
           </tr>
         `;
         return;
       }
 
-      if (deleteBtn) {
-        if (isOwnerUser) deleteBtn.classList.remove('hidden');
-        else deleteBtn.classList.add('hidden');
-      }
+      tbody.innerHTML = items.map(item => {
+        const qty = Number(item.quantity) || 0;
+        const minQty = Number(item.minQty ?? 10) || 0;
+        const isLow = qty < minQty;
+        const qtyDisplay = qty.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-      if (selectedSnap.notes && selectedSnap.notes.trim()) {
-        notesText.textContent = selectedSnap.notes.trim();
-        notesBanner.classList.remove('hidden');
-      } else {
-        notesBanner.classList.add('hidden');
-      }
-
-      metaLabel.textContent = `${selectedSnap.weekLabel} (${formatTimestamp(selectedSnap.createdAt)})`;
-      baseLabel.textContent = baselineLabel;
-
-      const usedMoreTotal = allRows.filter(r => r.trend === 'used_more').length;
-      const usedLessTotal = allRows.filter(r => r.trend === 'used_less').length;
-      const totalSnapVal = allRows.reduce((s, r) => s + r.weekValue, 0);
-
-      moreCountEl.textContent = `${usedMoreTotal} item${usedMoreTotal === 1 ? '' : 's'}`;
-      lessCountEl.textContent = `${usedLessTotal} item${usedLessTotal === 1 ? '' : 's'}`;
-      weekValEl.textContent = '$' + totalSnapVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-      if (rows.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="11" class="py-10 text-center text-slate-500">No snapshot items match your current filter.</td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(r => {
-        const priorDisplay = r.priorQty != null ? r.priorQty.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—';
-        const weekDisplay = r.weekQty.toLocaleString('en-US', { maximumFractionDigits: 2 });
-
-        let diffText = '—';
-        let badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700 whitespace-nowrap">Baseline</span>`;
-
-        if (r.diff !== null) {
-          const absDiff = Math.abs(r.diff).toLocaleString('en-US', { maximumFractionDigits: 2 });
-          if (r.diff < 0) {
-            diffText = `-${absDiff}`;
-            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">Used More (${absDiff})</span>`;
-          } else if (r.diff > 0) {
-            diffText = `+${absDiff}`;
-            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/20 whitespace-nowrap">Used Less (+${absDiff})</span>`;
-          } else {
-            diffText = '0';
-            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">No Change</span>`;
-          }
-        }
-
-        const targetId = r.sourceId || '';
         return `
           <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.itemNumber || '—')}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.supplier || '—')}</td>
-            <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(r.name)}</td>
-            <td class="py-2.5 px-3 text-xs text-blue-300 whitespace-nowrap">${escapeHtml(r.category || '—')}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.subcategory || '—')}</td>
-            <td class="py-2.5 px-3 text-right text-slate-300 whitespace-nowrap">${priorDisplay}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-white whitespace-nowrap">${weekDisplay}</td>
-            <td class="py-2.5 px-3 text-right ${r.diff < 0 ? 'text-rose-400 font-semibold' : (r.diff > 0 ? 'text-sky-400 font-semibold' : 'text-slate-300')} whitespace-nowrap">${diffText}</td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">${badgeHtml}</td>
-            <td class="py-2.5 px-3 text-right font-medium text-white whitespace-nowrap">$${r.weekValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.itemNumber || '—')}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.supplier || '—')}</td>
+            <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(item.name || 'Unnamed')}</td>
+            <td class="py-2.5 px-3 text-xs text-blue-300 whitespace-nowrap">${escapeHtml(item.category || '—')}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(item.subcategory || '—')}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isLow ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-blue-500/10 text-blue-300 border border-blue-500/20'}">
+                ${qtyDisplay}
+              </span>
+            </td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              ${targetId ? `<button type="button" onclick="openQrLabelModal('${escapeHtml(targetId)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-medium border border-slate-700 transition">QR</button>` : '<span class="text-slate-600">—</span>'}
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="handleRowQtyAdjust('${item.id}', -1)" title="Remove quantity"
+                  class="w-7 h-7 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 font-bold text-sm leading-none transition">
+                  -
+                </button>
+                <input type="number" id="qty-delta-${item.id}" step="any" min="0.01" value="1"
+                  class="w-16 px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-center text-white focus:outline-none focus:border-blue-500" />
+                <button type="button" onclick="handleRowQtyAdjust('${item.id}', 1)" title="Add quantity"
+                  class="w-7 h-7 rounded-lg bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/30 font-bold text-sm leading-none transition">
+                  +
+                </button>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <button type="button" onclick="openQrLabelModal('${item.id}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-medium border border-slate-700 transition">
+                QR
+              </button>
             </td>
           </tr>
         `;
       }).join('');
     };
 
-    window.deleteSelectedSnapshot = async () => {
-      if (!isOwnerUser) return;
-      const snapId = document.getElementById('week-snapshot-select')?.value;
-      const snap = weeklySnapshots.find(s => s.id === snapId);
-      if (!snap) return;
-      if (!confirm(`Delete snapshot "${snap.weekLabel}"?`)) return;
+    function renderRecentsTable() {
+      const tbody = document.getElementById('recents-tbody');
+      if (!tbody) return;
 
-      await deleteDoc(doc(db, 'weeklySnapshots', snapId));
-      await writeActivityLog({
-        type: 'inventory',
-        action: 'Weekly Snapshot Deleted',
-        target: snap.weekLabel,
-        details: `Deleted weekly snapshot "${snap.weekLabel}"`
-      });
-    };
-
-    // ==================== EXCEL EXPORT ====================
-    window.exportPastWeekToExcel = async () => {
-      if (typeof ExcelJS === 'undefined') {
-        alert("Excel export library failed to load. Please check your internet connection and try again.");
+      if (recentLogs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-500">No recent quantity changes yet.</td>
+          </tr>
+        `;
         return;
       }
 
-      const { selectedSnap, baselineLabel, rows } = getComparisonRowsForSelectedWeek();
-      if (!selectedSnap || rows.length === 0) {
-        alert("No weekly snapshot rows available to export.");
-        return;
-      }
+      tbody.innerHTML = recentLogs.map(entry => {
+        const isRemove = (entry.action || '').toLowerCase().includes('remov') || (entry.action || '').toLowerCase().includes('delet');
+        const badgeClass = isRemove
+          ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+          : 'bg-sky-500/10 text-sky-300 border-sky-500/20';
+        const personLabel = entry.operatorName || entry.userEmail || 'Unknown';
 
-      const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10);
-      const safeLabel = (selectedSnap.weekLabel || 'Snapshot').replace(/[^a-zA-Z0-9_-]+/g, '_');
-
-      const workbook = new ExcelJS.Workbook();
-      workbook.creator = 'BAP Weekly History';
-      workbook.created = now;
-
-      const PALETTE = {
-        navy: 'FF0F172A',
-        royal: 'FF1E40AF',
-        iceTint: 'FFEFF6FF',
-        slateTint: 'FFF8FAFC',
-        rowAlt: 'FFF1F5F9',
-        white: 'FFFFFFFF',
-        moreBg: 'FFFEF2F2',
-        moreText: 'FFB91C1C',
-        lessBg: 'FFF0F9FF',
-        lessText: 'FF0369A1',
-        ink: 'FF0F172A',
-        muted: 'FF475569',
-        borderLight: 'FFCBD5E1'
-      };
-
-      const gridBorder = {
-        top: { style: 'thin', color: { argb: PALETTE.borderLight } },
-        left: { style: 'thin', color: { argb: PALETTE.borderLight } },
-        bottom: { style: 'thin', color: { argb: PALETTE.borderLight } },
-        right: { style: 'thin', color: { argb: PALETTE.borderLight } }
-      };
-
-      const ws = workbook.addWorksheet('Weekly Usage', {
-        views: [{ state: 'frozen', ySplit: 4 }]
-      });
-
-      ws.columns = [
-        { key: 'itemNumber', width: 16 },
-        { key: 'supplier', width: 22 },
-        { key: 'name', width: 32 },
-        { key: 'category', width: 20 },
-        { key: 'subcategory', width: 20 },
-        { key: 'priorQty', width: 14 },
-        { key: 'weekQty', width: 14 },
-        { key: 'qtyDiff', width: 14 },
-        { key: 'usageStatus', width: 24 },
-        { key: 'unitPrice', width: 14 },
-        { key: 'weekValue', width: 16 }
-      ];
-
-      ws.getRow(1).height = 30;
-      ws.mergeCells('A1:K1');
-      const titleCell = ws.getCell('A1');
-      titleCell.value = `Barry Ave Plating Co. — Weekly Inventory & Usage (${selectedSnap.weekLabel})`;
-      titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: PALETTE.white } };
-      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
-      titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-
-      ws.getRow(2).height = 22;
-      ws.mergeCells('A2:K2');
-      const metaCell = ws.getCell('A2');
-      metaCell.value = `Snapshot Date: ${formatTimestamp(selectedSnap.createdAt)}  |  Compared Against: ${baselineLabel}`;
-      metaCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: PALETTE.muted } };
-      metaCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.slateTint } };
-      metaCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-
-      ws.getRow(3).height = 8;
-
-      const headers = [
-        'Item #',
-        'Supplier',
-        'Name',
-        'Category',
-        'Subcategory',
-        'Prior Qty',
-        'Week Qty',
-        'Qty Diff',
-        'Usage Comparison',
-        'Unit Price ($)',
-        'Week Value ($)'
-      ];
-      const headerRow = ws.getRow(4);
-      headerRow.height = 26;
-      headers.forEach((h, idx) => {
-        const c = headerRow.getCell(idx + 1);
-        c.value = h;
-        c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.white } };
-        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.royal } };
-        c.border = gridBorder;
-        c.alignment = {
-          vertical: 'middle',
-          horizontal: [5, 6, 7, 9, 10].includes(idx) ? 'right' : (idx === 8 ? 'center' : 'left'),
-          wrapText: true
-        };
-      });
-
-      const firstDataRow = 5;
-      rows.forEach((r, idx) => {
-        const rowNum = firstDataRow + idx;
-        const row = ws.getRow(rowNum);
-        row.height = 22;
-
-        let statusText = 'No Prior Baseline';
-        if (r.trend === 'used_more') statusText = `Used More (${Math.abs(r.diff)} used)`;
-        else if (r.trend === 'used_less') statusText = `Used Less (+${r.diff} higher)`;
-        else if (r.trend === 'unchanged') statusText = 'No Change';
-
-        row.values = [
-          r.itemNumber || '',
-          r.supplier || '',
-          r.name || '',
-          r.category || '',
-          r.subcategory || '',
-          r.priorQty != null ? r.priorQty : '',
-          r.weekQty,
-          r.diff != null ? { formula: `G${rowNum}-F${rowNum}`, result: r.diff } : '',
-          statusText,
-          Number(r.price) || 0,
-          { formula: `G${rowNum}*J${rowNum}`, result: Number(r.weekValue.toFixed(2)) }
-        ];
-
-        let rowBg = idx % 2 === 1 ? PALETTE.rowAlt : PALETTE.white;
-        if (r.trend === 'used_more') rowBg = PALETTE.moreBg;
-        else if (r.trend === 'used_less') rowBg = PALETTE.lessBg;
-
-        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-          cell.font = { name: 'Calibri', size: 10, color: { argb: PALETTE.ink } };
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
-          cell.border = gridBorder;
-          cell.alignment = { vertical: 'middle', wrapText: true };
-
-          if (colNumber === 1) cell.alignment.horizontal = 'center';
-          else if (colNumber === 3) cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
-          else if (colNumber === 6 || colNumber === 7 || colNumber === 8) {
-            cell.alignment.horizontal = 'right';
-            cell.numFmt = '#,##0.##';
-            if (colNumber === 8 && r.diff != null) {
-              cell.font = {
-                name: 'Calibri',
-                size: 10,
-                bold: true,
-                color: { argb: r.diff < 0 ? PALETTE.moreText : (r.diff > 0 ? PALETTE.lessText : PALETTE.ink) }
-              };
-            }
-          } else if (colNumber === 9) {
-            cell.alignment.horizontal = 'center';
-            cell.font = {
-              name: 'Calibri',
-              size: 10,
-              bold: r.trend === 'used_more' || r.trend === 'used_less',
-              color: { argb: r.trend === 'used_more' ? PALETTE.moreText : (r.trend === 'used_less' ? PALETTE.lessText : PALETTE.ink) }
-            };
-          } else if (colNumber === 10 || colNumber === 11) {
-            cell.alignment.horizontal = 'right';
-            cell.numFmt = '$#,##0.00';
-            if (colNumber === 11) cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
-          }
-        });
-      });
-
-      const lastDataRow = firstDataRow + rows.length - 1;
-      const totalRowNum = lastDataRow + 1;
-      const totalWeekQty = rows.reduce((s, x) => s + x.weekQty, 0);
-      const totalWeekVal = rows.reduce((s, x) => s + x.weekValue, 0);
-
-      const totalRow = ws.getRow(totalRowNum);
-      totalRow.height = 24;
-      totalRow.values = [
-        `TOTAL (${rows.length} items)`,
-        '',
-        '',
-        '',
-        '',
-        '',
-        { formula: `SUM(G${firstDataRow}:G${lastDataRow})`, result: totalWeekQty },
-        '',
-        '',
-        '',
-        { formula: `SUM(K${firstDataRow}:K${lastDataRow})`, result: Number(totalWeekVal.toFixed(2)) }
-      ];
-
-      totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.ink } };
-        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.iceTint } };
-        cell.border = {
-          top: { style: 'medium', color: { argb: PALETTE.royal } },
-          bottom: { style: 'double', color: { argb: PALETTE.royal } },
-          left: { style: 'thin', color: { argb: PALETTE.borderLight } },
-          right: { style: 'thin', color: { argb: PALETTE.borderLight } }
-        };
-        cell.alignment = { vertical: 'middle' };
-        if (colNumber === 7) {
-          cell.alignment.horizontal = 'right';
-          cell.numFmt = '#,##0.##';
-        } else if (colNumber === 11) {
-          cell.alignment.horizontal = 'right';
-          cell.numFmt = '$#,##0.00';
-        }
-      });
-
-      const wsSummary = workbook.addWorksheet('Summary');
-      wsSummary.columns = [
-        { key: 'metric', width: 32 },
-        { key: 'value', width: 22 }
-      ];
-      wsSummary.mergeCells('A1:B1');
-      const sTitle = wsSummary.getCell('A1');
-      sTitle.value = `Weekly Usage Summary — ${selectedSnap.weekLabel}`;
-      sTitle.font = { name: 'Calibri', size: 13, bold: true, color: { argb: PALETTE.white } };
-      sTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
-      sTitle.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
-      wsSummary.getRow(1).height = 26;
-
-      const summaryRows = [
-        { label: 'Compared Items', value: rows.length, fmt: '#,##0' },
-        { label: 'Items Used More', value: rows.filter(x => x.trend === 'used_more').length, fmt: '#,##0' },
-        { label: 'Items Used Less / Restocked', value: rows.filter(x => x.trend === 'used_less').length, fmt: '#,##0' },
-        { label: 'Unchanged Items', value: rows.filter(x => x.trend === 'unchanged').length, fmt: '#,##0' },
-        { label: 'Snapshot Stock Value ($)', value: Number(totalWeekVal.toFixed(2)), fmt: '$#,##0.00' }
-      ];
-
-      summaryRows.forEach((m, i) => {
-        const r = wsSummary.getRow(3 + i);
-        r.height = 22;
-        const c1 = r.getCell(1);
-        const c2 = r.getCell(2);
-        c1.value = m.label;
-        c2.value = m.value;
-        c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
-        c2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.royal } };
-        c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i % 2 === 1 ? PALETTE.rowAlt : PALETTE.white } };
-        c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i % 2 === 1 ? PALETTE.rowAlt : PALETTE.white } };
-        c1.border = gridBorder;
-        c2.border = gridBorder;
-        c1.alignment = { vertical: 'middle', horizontal: 'left' };
-        c2.alignment = { vertical: 'middle', horizontal: 'right' };
-        c2.numFmt = m.fmt;
-      });
-
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-      const filename = `BAP_Weekly_Usage_${safeLabel}_${dateStr}.xlsx`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      await writeActivityLog({
-        type: 'inventory',
-        action: 'Exported Weekly Excel',
-        target: filename,
-        details: `Exported weekly usage comparison for "${selectedSnap.weekLabel}" (${rows.length} items) to ${filename}`
-      });
-    };
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 text-slate-400 font-mono text-[11px] whitespace-nowrap">${escapeHtml(formatTimestamp(entry.timestamp))}</td>
+            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(personLabel)}</td>
+            <td class="py-2.5 px-3 font-medium text-blue-300 whitespace-nowrap">${escapeHtml(entry.target || '—')}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeClass}">
+                ${escapeHtml(entry.action || 'Update')}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(entry.details || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
     function escapeHtml(str) {
       if (!str) return '';
