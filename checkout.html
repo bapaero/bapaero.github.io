@@ -2,13 +2,1791 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Hello, world!</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="description" content="" />
-  <link rel="icon" href="favicon.png">
-  <meta name="theme-color" content="#4e57ca">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BAP Weekly History &amp; QR Scanner | Barry Ave Plating Co.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #qr-print-area, #qr-print-area * {
+        visibility: visible;
+      }
+      #qr-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 24px;
+      }
+    }
+  </style>
 </head>
-<body>
-  <h1>Hello, world!</h1>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== STANDALONE AUTHENTICATION SCREEN ==================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-[#090d16]">
+    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-8 backdrop-blur-sm">
+      <div class="flex flex-col items-center text-center mb-8">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-900/40 border border-blue-400/20 mb-4">
+          <span class="text-2xl font-extrabold tracking-tight text-white">BAP</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">BAP Weekly History</h1>
+        <p class="text-sm font-medium text-slate-400 mt-1">Barry Ave Plating Co. • Usage, Snapshots &amp; QR</p>
+        <p class="text-xs text-slate-500 mt-0.5">Independent Portal • Synced with Live Inventory</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-6">
+        <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition">
+          Sign In
+        </button>
+        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition">
+          Create Account
+        </button>
+      </div>
+
+      <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium"></div>
+
+      <form id="auth-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+          <input type="email" id="auth-email" required placeholder="operator@barryaveplating.com"
+            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
+        </div>
+        <button type="submit" id="auth-submit-btn"
+          class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center justify-center gap-2 mt-2">
+          <span>Sign In to Weekly History</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PENDING APPROVAL SCREEN ==================== -->
+  <div id="pending-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-[#090d16]">
+    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-8 text-center backdrop-blur-sm">
+      <div class="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mx-auto mb-4 text-sky-400 text-2xl">
+        ...
+      </div>
+      <h2 class="text-xl font-bold text-white mb-2">Account Pending Approval</h2>
+      <p class="text-sm text-slate-400 mb-6">Your registration has been recorded. An administrator must approve your account before you can view weekly inventory history.</p>
+      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 mb-6 text-xs text-slate-300">
+        Signed in as: <span id="pending-email-display" class="font-medium text-blue-400"></span>
+      </div>
+      <button onclick="handleLogout()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl transition">
+        Sign Out / Switch Account
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN STANDALONE WEEKLY HISTORY APP ==================== -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center border border-blue-400/20 shadow">
+            <span class="text-sm font-extrabold text-white select-none">BAP</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP Weekly History</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 whitespace-nowrap">
+                HISTORY &amp; QR
+              </span>
+              <span id="access-scope-badge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
+                SCOPED
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap">Barry Ave Plating Co. • Los Angeles, CA</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="user-email-display" class="hidden lg:inline-block text-xs text-slate-400 truncate max-w-[180px]"></span>
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition whitespace-nowrap">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+      <!-- Top Stats Overview -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-400">Saved Weekly Snapshots</p>
+          <p id="stat-total-weeks" class="text-2xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-400">Live Inventory Items</p>
+          <p id="stat-live-items" class="text-2xl font-bold text-blue-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-400">Selected Week Value</p>
+          <p id="stat-week-value" class="text-2xl font-bold text-indigo-400 mt-1">$0.00</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <p class="text-xs font-medium text-slate-400">Live Stock Value</p>
+          <p id="stat-live-value" class="text-2xl font-bold text-sky-400 mt-1">$0.00</p>
+        </div>
+      </div>
+
+      <!-- Operator Name Picker + QR Scanner Bar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-3 justify-between items-center">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <label for="operator-name-select" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Operator Name:</label>
+          <select id="operator-name-select" onchange="handleOperatorChange()"
+            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500 min-w-[180px]">
+            <option value="">Select a name...</option>
+          </select>
+          <button type="button" onclick="openNamesModal()"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition whitespace-nowrap">
+            + Manage Names
+          </button>
+          <span id="active-operator-pill" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-300 border border-blue-500/20">
+            Active: <strong id="active-operator-label" class="ml-1"></strong>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openScannerModal()"
+            class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-indigo-900/30 transition flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+            </svg>
+            <span>Scan Item QR</span>
+          </button>
+          <button type="button" onclick="openQrLabelModal()"
+            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+            <span>Item QR Codes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Snapshot Action Toolbar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <select id="week-snapshot-select" onchange="renderPastWeeksView()"
+            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500 max-w-[240px]">
+            <option value="">Select a saved week...</option>
+          </select>
+          <input type="text" id="week-search-input" oninput="renderPastWeeksView()" placeholder="Search item, supplier, or category..."
+            class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <select id="week-category-filter" onchange="renderPastWeeksView()"
+            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[190px]">
+            <option value="">All Categories</option>
+          </select>
+          <select id="week-usage-filter" onchange="renderPastWeeksView()"
+            class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+            <option value="all">All Usage</option>
+            <option value="used_more">Used More</option>
+            <option value="used_less">Used Less / +Qty</option>
+            <option value="unchanged">No Change</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openSnapshotModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center gap-1 whitespace-nowrap">
+            <span>+ Save Snapshot</span>
+          </button>
+          <button type="button" onclick="exportPastWeekToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span>Export Excel</span>
+          </button>
+          <button type="button" id="delete-week-btn" onclick="deleteSelectedSnapshot()" class="hidden px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium rounded-xl border border-rose-500/30 transition whitespace-nowrap">
+            Delete Week
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Week Comparison Banner -->
+      <div id="week-comparison-banner" class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="min-w-0">
+          <span class="text-slate-400 block">Selected Snapshot</span>
+          <span id="week-meta-label" class="text-white font-semibold text-xs sm:text-sm mt-0.5 block truncate">No snapshot selected</span>
+        </div>
+        <div class="min-w-0">
+          <span class="text-slate-400 block">Compared Against</span>
+          <span id="week-baseline-label" class="text-blue-300 font-semibold text-xs sm:text-sm mt-0.5 block truncate">—</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Items Used More</span>
+          <span id="week-used-more-count" class="text-rose-400 font-bold text-xs sm:text-sm mt-0.5 block">0</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Items Used Less / Increased</span>
+          <span id="week-used-less-count" class="text-sky-400 font-bold text-xs sm:text-sm mt-0.5 block">0</span>
+        </div>
+      </div>
+
+      <!-- Notes Display (if snapshot has notes) -->
+      <div id="week-notes-banner" class="hidden bg-slate-900/70 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-300">
+        <span class="font-semibold text-blue-400">Snapshot Notes:</span> <span id="week-notes-text"></span>
+      </div>
+
+      <!-- Past Week Comparison Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-3 whitespace-nowrap">Item #</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Supplier</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Category</th>
+                <th class="py-2.5 px-3 whitespace-nowrap">Subcategory</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Prior Qty</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Week Qty</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Qty Diff</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">Usage Trend</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Week Value</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">QR</th>
+              </tr>
+            </thead>
+            <tbody id="weeks-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
+              <tr>
+                <td colspan="11" class="py-12 text-center text-slate-500">Connecting to live inventory database...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== SAVE WEEKLY SNAPSHOT MODAL ==================== -->
+  <div id="snapshot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Save Weekly Snapshot</h3>
+          <p class="text-xs text-slate-400">Captures all live inventory items into a new weekly record.</p>
+        </div>
+        <button onclick="closeSnapshotModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <form id="snapshot-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Week Label *</label>
+          <input type="text" id="snapshot-week-label" required placeholder="e.g., Week of Dec 7, 2026"
+            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Notes (Optional)</label>
+          <input type="text" id="snapshot-notes" placeholder="e.g., End-of-week count before chemical delivery"
+            class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="closeSnapshotModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+            Cancel
+          </button>
+          <button type="submit" id="snapshot-submit-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">
+            Save Snapshot
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== QR CODE SCANNER MODAL ==================== -->
+  <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Scan Item QR Code</h3>
+          <p class="text-xs text-slate-400">Point camera at an item QR code or enter item ID / item # manually.</p>
+        </div>
+        <button onclick="closeScannerModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[240px]"></div>
+
+      <div class="flex gap-2">
+        <input type="text" id="manual-qr-lookup" placeholder="Or type item ID / Item # and press Lookup..."
+          onkeydown="if(event.key==='Enter'){event.preventDefault();lookupScannedCode(this.value);}"
+          class="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        <button type="button" onclick="lookupScannedCode(document.getElementById('manual-qr-lookup').value)"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+          Lookup
+        </button>
+      </div>
+
+      <!-- Scanned Item Action Panel -->
+      <div id="scanned-item-panel" class="hidden p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs text-blue-400 font-mono" id="scanned-item-meta"></p>
+            <h4 class="text-base font-bold text-white" id="scanned-item-name"></h4>
+            <p class="text-xs text-slate-400" id="scanned-item-cat"></p>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Live Stock Qty</span>
+            <span id="scanned-item-qty" class="text-xl font-bold text-sky-400">0</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Selected Operator</label>
+            <input type="text" id="scan-operator-display" readonly
+              class="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-blue-300 font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Quantity Change</label>
+            <input type="number" id="scan-delta-qty" step="any" min="0.01" value="1"
+              class="w-full px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div id="scan-status-msg" class="hidden text-xs font-medium rounded-lg p-2.5"></div>
+
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button type="button" onclick="applyScannedQtyChange(-1)"
+            class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+            - Log Usage (Deduct)
+          </button>
+          <button type="button" onclick="applyScannedQtyChange(1)"
+            class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+            + Restock (Add)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ITEM QR CODE GENERATOR / PRINT MODAL ==================== -->
+  <div id="qr-label-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Item QR Code Label</h3>
+          <p class="text-xs text-slate-400">Select an inventory item to generate or print its QR code.</p>
+        </div>
+        <button onclick="closeQrLabelModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-300 mb-1">Choose Item</label>
+        <select id="qr-item-select" onchange="renderSelectedItemQr()"
+          class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500">
+        </select>
+      </div>
+
+      <div id="qr-print-area" class="bg-white text-slate-900 rounded-xl p-5 flex flex-col items-center text-center space-y-2">
+        <div id="qr-code-container" class="flex items-center justify-center"></div>
+        <p id="qr-label-title" class="text-sm font-bold text-slate-900 pt-1"></p>
+        <p id="qr-label-code" class="text-xs font-mono text-slate-600"></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeQrLabelModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+          Close
+        </button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition">
+          Print Label
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MANAGE OPERATOR NAMES MODAL ==================== -->
+  <div id="names-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Selectable Names</h3>
+          <p class="text-xs text-slate-400">Saved in Firestore so staff can pick their name before scanning or saving.</p>
+        </div>
+        <button onclick="closeNamesModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <form id="add-name-form" class="flex gap-2">
+        <input type="text" id="new-operator-name" required placeholder="Enter full name..."
+          class="flex-1 px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+          Add
+        </button>
+      </form>
+
+      <div id="names-list-container" class="max-h-60 overflow-y-auto divide-y divide-slate-800 bg-slate-950 border border-slate-800 rounded-xl"></div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button type="button" onclick="closeNamesModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE SDK & LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      onAuthStateChanged, 
+      signOut 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { 
+      getFirestore, 
+      collection, 
+      doc, 
+      setDoc,
+      updateDoc,
+      addDoc, 
+      deleteDoc, 
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC42Dtp0Oy3qVRvEAIuREqaFUvXNa-slpE",
+      authDomain: "bapinv-78df7.firebaseapp.com",
+      projectId: "bapinv-78df7",
+      storageBucket: "bapinv-78df7.firebasestorage.app",
+      messagingSenderId: "965806973456",
+      appId: "1:965806973456:web:66d0b5aaa014fb970fa095",
+      measurementId: "G-KSQ7SVTY0G"
+    };
+
+    const historyApp = initializeApp(firebaseConfig, "weeklyHistoryPortal");
+    const auth = getAuth(historyApp);
+    const db = getFirestore(historyApp, "items");
+
+    const OWNER_EMAILS = [
+      "bwat3513@gmail.com"
+    ];
+
+    const DEFAULT_NAMES = [
+      "Brennan",
+      "Rubi",
+      "Jordan",
+      "Kir"
+    ];
+
+    const OPERATOR_STORAGE_KEY = "bap_weekly_history_selected_operator";
+
+    let authMode = 'login';
+    let currentUser = null;
+    let currentUserProfile = null;
+    let isOwnerUser = false;
+    let lastLoggedSessionUid = null;
+
+    let inventoryItems = [];
+    let categoriesData = [];
+    let categoryGroupsData = [];
+    let weeklySnapshots = [];
+    let operatorNamesDocs = [];
+    let selectedOperatorName = localStorage.getItem(OPERATOR_STORAGE_KEY) || '';
+
+    let scannedMatchedItem = null;
+    let html5QrScannerInstance = null;
+
+    let unsubscribeItems = null;
+    let unsubscribeCategories = null;
+    let unsubscribeGroups = null;
+    let unsubscribeSnapshots = null;
+    let unsubscribeNames = null;
+    let unsubscribeUserDoc = null;
+
+    function subKey(catName, subName) {
+      return `${catName} > ${subName}`;
+    }
+
+    function checkIsOwner(user, profile) {
+      const email = (user?.email || profile?.email || '').toLowerCase();
+      const listed = OWNER_EMAILS.map(e => e.trim().toLowerCase()).includes(email);
+      return listed || profile?.role === 'owner';
+    }
+
+    function getAccessScopeForProfile(profile) {
+      const allowedCategories = new Set();
+      const allowedSubKeys = new Set();
+      const fullCategoryNames = new Set();
+
+      if (isOwnerUser && profile === currentUserProfile) {
+        categoriesData.forEach(c => {
+          allowedCategories.add(c.name);
+          fullCategoryNames.add(c.name);
+          (c.subcategories || []).forEach(sub => allowedSubKeys.add(subKey(c.name, sub)));
+        });
+        return { allowedCategories, allowedSubKeys, fullCategoryNames };
+      }
+
+      const assignedGroupIds = Array.isArray(profile?.groupIds) ? profile.groupIds : [];
+      assignedGroupIds.forEach(gid => {
+        const grp = categoryGroupsData.find(g => g.id === gid);
+        if (!grp) return;
+
+        const grpCats = Array.isArray(grp.categories) ? grp.categories : [];
+        const grpSubs = Array.isArray(grp.subcategories) ? grp.subcategories : [];
+
+        grpCats.forEach(catName => {
+          allowedCategories.add(catName);
+          fullCategoryNames.add(catName);
+          const catObj = categoriesData.find(c => c.name === catName);
+          (catObj?.subcategories || []).forEach(sub => allowedSubKeys.add(subKey(catName, sub)));
+        });
+
+        grpSubs.forEach(key => {
+          allowedSubKeys.add(key);
+          const parts = key.split(' > ');
+          if (parts.length >= 2) {
+            allowedCategories.add(parts[0]);
+          }
+        });
+      });
+
+      const directCats = Array.isArray(profile?.directCategories) ? profile.directCategories : [];
+      directCats.forEach(catName => {
+        allowedCategories.add(catName);
+        fullCategoryNames.add(catName);
+        const catObj = categoriesData.find(c => c.name === catName);
+        (catObj?.subcategories || []).forEach(sub => allowedSubKeys.add(subKey(catName, sub)));
+      });
+
+      const directSubs = Array.isArray(profile?.directSubcategories) ? profile.directSubcategories : [];
+      directSubs.forEach(key => {
+        allowedSubKeys.add(key);
+        const parts = key.split(' > ');
+        if (parts.length >= 2) {
+          allowedCategories.add(parts[0]);
+        }
+      });
+
+      return { allowedCategories, allowedSubKeys, fullCategoryNames };
+    }
+
+    function isItemAccessible(item) {
+      if (isOwnerUser) return true;
+      const scope = getAccessScopeForProfile(currentUserProfile);
+      const catName = item.category || '';
+      const subName = item.subcategory || '';
+
+      if (!scope.allowedCategories.has(catName)) return false;
+      if (scope.fullCategoryNames.has(catName)) return true;
+
+      if (!subName || subName === 'General') {
+        return Array.from(scope.allowedSubKeys).some(k => k.startsWith(`${catName} > `));
+      }
+      return scope.allowedSubKeys.has(subKey(catName, subName));
+    }
+
+    function getAccessibleCategories() {
+      if (isOwnerUser) return categoriesData;
+      const scope = getAccessScopeForProfile(currentUserProfile);
+      return categoriesData.filter(c => scope.allowedCategories.has(c.name));
+    }
+
+    function getAccessibleInventoryItems() {
+      return inventoryItems.filter(isItemAccessible);
+    }
+
+    function getActorLabel() {
+      const base = currentUser?.email || auth.currentUser?.email || 'Unknown User';
+      return selectedOperatorName ? `${selectedOperatorName} (${base})` : base;
+    }
+
+    function updateAccessBadge() {
+      const badge = document.getElementById('access-scope-badge');
+      if (!badge) return;
+      if (isOwnerUser) {
+        badge.textContent = 'OWNER • FULL ACCESS';
+        badge.className = 'hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 whitespace-nowrap';
+      } else {
+        const activeGroups = categoryGroupsData
+          .filter(g => Array.isArray(currentUserProfile?.groupIds) && currentUserProfile.groupIds.includes(g.id))
+          .map(g => g.name);
+        const label = activeGroups.length > 0 ? activeGroups.join(', ') : 'SCOPED ACCESS';
+        badge.textContent = label.toUpperCase();
+        badge.className = 'hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap';
+      }
+    }
+
+    async function writeActivityLog({ type, action, target, details }) {
+      const actorEmail = currentUser?.email || auth.currentUser?.email || 'Unknown User';
+      const actorUid = currentUser?.uid || auth.currentUser?.uid || 'unknown';
+      const namePrefix = selectedOperatorName ? `[Person: ${selectedOperatorName}] ` : '';
+      try {
+        await addDoc(collection(db, 'activityLogs'), {
+          type,
+          action,
+          target,
+          details: `[Weekly History Portal] ${namePrefix}${details}`,
+          operatorName: selectedOperatorName || null,
+          userEmail: actorEmail,
+          userId: actorUid,
+          timestamp: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error("Failed to write activity log:", err);
+      }
+    }
+
+    // ==================== SELECTABLE NAMES ====================
+    window.handleOperatorChange = () => {
+      const select = document.getElementById('operator-name-select');
+      selectedOperatorName = select?.value || '';
+      localStorage.setItem(OPERATOR_STORAGE_KEY, selectedOperatorName);
+      renderActiveOperatorBadge();
+    };
+
+    function renderActiveOperatorBadge() {
+      const pill = document.getElementById('active-operator-pill');
+      const label = document.getElementById('active-operator-label');
+      const scanInput = document.getElementById('scan-operator-display');
+
+      if (selectedOperatorName) {
+        pill?.classList.remove('hidden');
+        if (label) label.textContent = selectedOperatorName;
+        if (scanInput) scanInput.value = selectedOperatorName;
+      } else {
+        pill?.classList.add('hidden');
+        if (scanInput) scanInput.value = currentUser?.email || 'Not selected';
+      }
+    }
+
+    function populateOperatorSelect() {
+      const select = document.getElementById('operator-name-select');
+      if (!select) return;
+      const names = operatorNamesDocs.map(d => d.name).filter(Boolean);
+      const currentVal = selectedOperatorName;
+
+      select.innerHTML = `<option value="">Select a name...</option>` +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+      if (currentVal && names.includes(currentVal)) {
+        select.value = currentVal;
+      } else if (names.length > 0 && !currentVal) {
+        select.value = names[0];
+        selectedOperatorName = names[0];
+        localStorage.setItem(OPERATOR_STORAGE_KEY, selectedOperatorName);
+      }
+      renderActiveOperatorBadge();
+    }
+
+    async function seedDefaultNamesIfEmpty(docsList) {
+      if (docsList.length > 0 || !isOwnerUser) return;
+      for (const n of DEFAULT_NAMES) {
+        await addDoc(collection(db, 'operatorNames'), {
+          name: n,
+          createdAt: new Date().toISOString()
+        });
+      }
+    }
+
+    window.openNamesModal = () => {
+      document.getElementById('names-modal').classList.remove('hidden');
+      renderNamesListModal();
+      setTimeout(() => document.getElementById('new-operator-name')?.focus(), 50);
+    };
+
+    window.closeNamesModal = () => {
+      document.getElementById('names-modal').classList.add('hidden');
+    };
+
+    document.getElementById('add-name-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-operator-name');
+      const nameVal = input.value.trim();
+      if (!nameVal) return;
+
+      const exists = operatorNamesDocs.some(d => (d.name || '').toLowerCase() === nameVal.toLowerCase());
+      if (exists) {
+        alert("That name is already on the list.");
+        return;
+      }
+
+      await addDoc(collection(db, 'operatorNames'), {
+        name: nameVal,
+        createdAt: new Date().toISOString()
+      });
+      selectedOperatorName = nameVal;
+      localStorage.setItem(OPERATOR_STORAGE_KEY, selectedOperatorName);
+      input.value = '';
+    });
+
+    window.deleteOperatorName = async (docId, nameVal) => {
+      await deleteDoc(doc(db, 'operatorNames', docId));
+      if (selectedOperatorName === nameVal) {
+        selectedOperatorName = '';
+        localStorage.setItem(OPERATOR_STORAGE_KEY, '');
+      }
+    };
+
+    function renderNamesListModal() {
+      const container = document.getElementById('names-list-container');
+      if (!container) return;
+      if (operatorNamesDocs.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">No names added yet.</div>`;
+        return;
+      }
+      container.innerHTML = operatorNamesDocs.map(docItem => `
+        <div class="flex items-center justify-between px-3.5 py-2 text-xs">
+          <button type="button" onclick="selectNameFromModal('${escapeHtml(docItem.name)}')" class="text-left font-medium text-white hover:text-blue-400 transition flex-1">
+            ${escapeHtml(docItem.name)} ${selectedOperatorName === docItem.name ? '<span class="ml-1.5 text-[10px] text-blue-400">(Selected)</span>' : ''}
+          </button>
+          <button type="button" onclick="deleteOperatorName('${docItem.id}', '${escapeHtml(docItem.name)}')" class="text-rose-400 hover:text-rose-300 px-2 py-1">
+            Remove
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.selectNameFromModal = (nameVal) => {
+      selectedOperatorName = nameVal;
+      localStorage.setItem(OPERATOR_STORAGE_KEY, nameVal);
+      populateOperatorSelect();
+      closeNamesModal();
+    };
+
+    // ==================== QR SCANNER & ITEM QR LABELS ====================
+    function buildItemQrPayload(item) {
+      return JSON.stringify({
+        app: 'bapinv',
+        id: item.id,
+        itemNumber: item.itemNumber || ''
+      });
+    }
+
+    function parseScannedCode(rawText) {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) return { id: '', itemNumber: '', raw: '' };
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && (parsed.id || parsed.itemNumber)) {
+          return { id: String(parsed.id || '').trim(), itemNumber: String(parsed.itemNumber || '').trim(), raw: trimmed };
+        }
+      } catch (_) {}
+      return { id: trimmed, itemNumber: trimmed, raw: trimmed };
+    }
+
+    window.lookupScannedCode = (rawText) => {
+      const parsed = parseScannedCode(rawText);
+      const accessible = getAccessibleInventoryItems();
+      const match = accessible.find(it =>
+        (parsed.id && it.id === parsed.id) ||
+        (parsed.itemNumber && (it.itemNumber || '').trim().toLowerCase() === parsed.itemNumber.toLowerCase()) ||
+        (parsed.raw && (it.name || '').trim().toLowerCase() === parsed.raw.toLowerCase())
+      );
+
+      const statusEl = document.getElementById('scan-status-msg');
+      const panelEl = document.getElementById('scanned-item-panel');
+
+      if (!match) {
+        scannedMatchedItem = null;
+        panelEl.classList.add('hidden');
+        statusEl.textContent = `No matching accessible item found for "${parsed.raw}".`;
+        statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/10 text-rose-400 border border-rose-500/30';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      scannedMatchedItem = match;
+      statusEl.classList.add('hidden');
+      panelEl.classList.remove('hidden');
+
+      document.getElementById('scanned-item-meta').textContent = `ID: ${match.id}  •  Item #: ${match.itemNumber || 'N/A'}`;
+      document.getElementById('scanned-item-name').textContent = match.name || 'Unnamed Item';
+      document.getElementById('scanned-item-cat').textContent = `${match.category || 'Uncategorized'}${match.subcategory ? ' > ' + match.subcategory : ''}  •  Supplier: ${match.supplier || '—'}`;
+      document.getElementById('scanned-item-qty').textContent = (Number(match.quantity) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      document.getElementById('scan-operator-display').value = selectedOperatorName || currentUser?.email || 'Operator';
+      document.getElementById('scan-delta-qty').value = '1';
+
+      // Highlight matching item in the table filter
+      const searchInput = document.getElementById('week-search-input');
+      if (searchInput && match.name) {
+        searchInput.value = match.name;
+        renderPastWeeksView();
+      }
+    };
+
+    window.applyScannedQtyChange = async (direction) => {
+      if (!scannedMatchedItem) return;
+      const deltaInput = parseFloat(document.getElementById('scan-delta-qty').value);
+      const statusEl = document.getElementById('scan-status-msg');
+      if (Number.isNaN(deltaInput) || deltaInput <= 0) {
+        statusEl.textContent = "Enter a quantity greater than 0.";
+        statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/10 text-rose-400 border border-rose-500/30';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      const currentQty = Number(scannedMatchedItem.quantity) || 0;
+      const signedDelta = direction * deltaInput;
+      const nextQty = Math.max(0, Number((currentQty + signedDelta).toFixed(4)));
+
+      try {
+        await updateDoc(doc(db, 'inventory', scannedMatchedItem.id), {
+          quantity: nextQty,
+          lastScannedBy: selectedOperatorName || currentUser?.email || 'Unknown',
+          lastUpdated: new Date().toISOString()
+        });
+
+        await writeActivityLog({
+          type: 'inventory',
+          action: direction < 0 ? 'QR Usage Logged' : 'QR Restock Logged',
+          target: scannedMatchedItem.name,
+          details: `${direction < 0 ? 'Deducted' : 'Added'} ${deltaInput} (${currentQty} -> ${nextQty}) via QR scanner`
+        });
+
+        scannedMatchedItem = { ...scannedMatchedItem, quantity: nextQty };
+        document.getElementById('scanned-item-qty').textContent = nextQty.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        statusEl.textContent = `Updated "${scannedMatchedItem.name}" quantity to ${nextQty} (${getActorLabel()}).`;
+        statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-sky-500/10 text-sky-300 border border-sky-500/30';
+        statusEl.classList.remove('hidden');
+      } catch (err) {
+        statusEl.textContent = "Failed to update item quantity: " + err.message;
+        statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-rose-500/10 text-rose-400 border border-rose-500/30';
+        statusEl.classList.remove('hidden');
+      }
+    };
+
+    window.openScannerModal = async (presetCode = '') => {
+      scannedMatchedItem = null;
+      document.getElementById('scanned-item-panel').classList.add('hidden');
+      document.getElementById('scan-status-msg').classList.add('hidden');
+      document.getElementById('manual-qr-lookup').value = presetCode || '';
+      document.getElementById('scanner-modal').classList.remove('hidden');
+
+      if (presetCode) {
+        lookupScannedCode(presetCode);
+      }
+
+      if (typeof Html5Qrcode !== 'undefined' && !html5QrScannerInstance) {
+        try {
+          html5QrScannerInstance = new Html5Qrcode("qr-reader");
+          await html5QrScannerInstance.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+              lookupScannedCode(decodedText);
+            },
+            () => {}
+          );
+        } catch (err) {
+          console.warn("Camera scanner start info:", err);
+        }
+      }
+    };
+
+    window.closeScannerModal = async () => {
+      document.getElementById('scanner-modal').classList.add('hidden');
+      if (html5QrScannerInstance) {
+        try {
+          if (html5QrScannerInstance.isScanning) {
+            await html5QrScannerInstance.stop();
+          }
+          await html5QrScannerInstance.clear();
+        } catch (_) {}
+        html5QrScannerInstance = null;
+      }
+    };
+
+    window.openQrLabelModal = (preselectId = '') => {
+      const select = document.getElementById('qr-item-select');
+      const items = getAccessibleInventoryItems();
+      if (!select) return;
+
+      if (items.length === 0) {
+        select.innerHTML = `<option value="">No items available</option>`;
+        document.getElementById('qr-code-container').innerHTML = '';
+        document.getElementById('qr-label-title').textContent = 'No Item';
+        document.getElementById('qr-label-code').textContent = '';
+      } else {
+        select.innerHTML = items.map(it =>
+          `<option value="${it.id}">${escapeHtml(it.name)} ${it.itemNumber ? '(' + escapeHtml(it.itemNumber) + ')' : ''}</option>`
+        ).join('');
+        if (preselectId && items.some(it => it.id === preselectId)) {
+          select.value = preselectId;
+        }
+        renderSelectedItemQr();
+      }
+      document.getElementById('qr-label-modal').classList.remove('hidden');
+    };
+
+    window.closeQrLabelModal = () => {
+      document.getElementById('qr-label-modal').classList.add('hidden');
+    };
+
+    window.renderSelectedItemQr = () => {
+      const select = document.getElementById('qr-item-select');
+      const container = document.getElementById('qr-code-container');
+      if (!select || !container) return;
+
+      const item = getAccessibleInventoryItems().find(it => it.id === select.value);
+      container.innerHTML = '';
+      if (!item) return;
+
+      const payload = buildItemQrPayload(item);
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: payload,
+          width: 168,
+          height: 168,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+      document.getElementById('qr-label-title').textContent = item.name || 'Item';
+      document.getElementById('qr-label-code').textContent = `${item.itemNumber ? 'Item #: ' + item.itemNumber + ' • ' : ''}ID: ${item.id}`;
+    };
+
+    // ==================== AUTHENTICATION ====================
+    window.switchAuthTab = (mode) => {
+      authMode = mode;
+      const loginTab = document.getElementById('tab-login');
+      const regTab = document.getElementById('tab-register');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      document.getElementById('auth-error').classList.add('hidden');
+
+      if (mode === 'login') {
+        loginTab.className = "py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition";
+        regTab.className = "py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition";
+        submitBtn.innerHTML = `<span>Sign In to Weekly History</span>`;
+      } else {
+        regTab.className = "py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition";
+        loginTab.className = "py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition";
+        submitBtn.innerHTML = `<span>Register Account</span>`;
+      }
+    };
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('auth-error').classList.add('hidden');
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+
+      try {
+        if (authMode === 'login') {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          const user = userCredential.user;
+          const isInitialOwner = OWNER_EMAILS.map(x => x.trim().toLowerCase()).includes((user.email || '').toLowerCase());
+          await setDoc(doc(db, 'users', user.uid), {
+            email: user.email,
+            approved: isInitialOwner,
+            role: isInitialOwner ? 'owner' : 'member',
+            groupIds: [],
+            directCategories: [],
+            directSubcategories: [],
+            createdAt: new Date().toISOString()
+          });
+        }
+      } catch (err) {
+        let message = err.message;
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          message = "Invalid email or password.";
+        } else if (err.code === 'auth/email-already-in-use') {
+          message = "An account with this email already exists. Please sign in.";
+        }
+        showAuthError(message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function cleanupListeners() {
+      if (unsubscribeItems) { unsubscribeItems(); unsubscribeItems = null; }
+      if (unsubscribeCategories) { unsubscribeCategories(); unsubscribeCategories = null; }
+      if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
+      if (unsubscribeSnapshots) { unsubscribeSnapshots(); unsubscribeSnapshots = null; }
+      if (unsubscribeNames) { unsubscribeNames(); unsubscribeNames = null; }
+      if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
+    }
+
+    window.handleLogout = async () => {
+      await closeScannerModal();
+      if (currentUser) {
+        await writeActivityLog({
+          type: 'auth',
+          action: 'Logged Out',
+          target: currentUser.email,
+          details: 'Signed out of Weekly History Portal'
+        });
+      }
+      cleanupListeners();
+      lastLoggedSessionUid = null;
+      currentUser = null;
+      currentUserProfile = null;
+      isOwnerUser = false;
+      weeklySnapshots = [];
+      inventoryItems = [];
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('auth-screen').classList.add('hidden');
+        const userDocRef = doc(db, 'users', user.uid);
+        if (unsubscribeUserDoc) unsubscribeUserDoc();
+
+        unsubscribeUserDoc = onSnapshot(userDocRef, async (docSnap) => {
+          const isInitialOwner = OWNER_EMAILS.map(x => x.trim().toLowerCase()).includes((user.email || '').toLowerCase());
+          if (!docSnap.exists()) {
+            await setDoc(userDocRef, {
+              email: user.email,
+              approved: isInitialOwner,
+              role: isInitialOwner ? 'owner' : 'member',
+              groupIds: [],
+              directCategories: [],
+              directSubcategories: [],
+              createdAt: new Date().toISOString()
+            });
+            if (!isInitialOwner) {
+              document.getElementById('pending-email-display').textContent = user.email;
+              document.getElementById('pending-screen').classList.remove('hidden');
+              return;
+            }
+          }
+
+          const userData = docSnap.exists() ? docSnap.data() : {};
+          currentUserProfile = userData;
+          isOwnerUser = checkIsOwner(user, userData);
+
+          if (userData.approved === true || isOwnerUser) {
+            document.getElementById('pending-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('user-email-display').textContent = user.email;
+            renderActiveOperatorBadge();
+            updateAccessBadge();
+            startRealtimeListeners();
+
+            if (lastLoggedSessionUid !== user.uid) {
+              lastLoggedSessionUid = user.uid;
+              await writeActivityLog({
+                type: 'auth',
+                action: 'Logged In',
+                target: user.email,
+                details: 'Started session on Weekly History Portal'
+              });
+            }
+          } else {
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('pending-email-display').textContent = user.email;
+            document.getElementById('pending-screen').classList.remove('hidden');
+          }
+        });
+      } else {
+        cleanupListeners();
+        currentUser = null;
+        currentUserProfile = null;
+        isOwnerUser = false;
+        weeklySnapshots = [];
+        inventoryItems = [];
+        lastLoggedSessionUid = null;
+        document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('pending-screen').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('auth-password').value = '';
+      }
+    });
+
+    function startRealtimeListeners() {
+      if (!unsubscribeCategories) {
+        unsubscribeCategories = onSnapshot(collection(db, 'categories'), (snapshot) => {
+          categoriesData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+          updateAccessBadge();
+          populateCategoryFilter();
+          renderPastWeeksView();
+        });
+      }
+
+      if (!unsubscribeGroups) {
+        unsubscribeGroups = onSnapshot(collection(db, 'categoryGroups'), (snapshot) => {
+          categoryGroupsData = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          updateAccessBadge();
+          populateCategoryFilter();
+          renderPastWeeksView();
+        });
+      }
+
+      if (!unsubscribeItems) {
+        unsubscribeItems = onSnapshot(query(collection(db, 'inventory'), orderBy('name')), (snapshot) => {
+          inventoryItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          updateTopStats();
+          renderPastWeeksView();
+        });
+      }
+
+      if (!unsubscribeSnapshots) {
+        unsubscribeSnapshots = onSnapshot(query(collection(db, 'weeklySnapshots'), orderBy('createdAt', 'desc')), (snapshot) => {
+          weeklySnapshots = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          populateSnapshotDropdown();
+          updateTopStats();
+          renderPastWeeksView();
+        });
+      }
+
+      if (!unsubscribeNames) {
+        unsubscribeNames = onSnapshot(query(collection(db, 'operatorNames'), orderBy('name')), async (snapshot) => {
+          operatorNamesDocs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          if (operatorNamesDocs.length === 0) {
+            await seedDefaultNamesIfEmpty(operatorNamesDocs);
+          }
+          populateOperatorSelect();
+          if (!document.getElementById('names-modal')?.classList.contains('hidden')) {
+            renderNamesListModal();
+          }
+        });
+      }
+    }
+
+    function populateCategoryFilter() {
+      const catSelect = document.getElementById('week-category-filter');
+      if (!catSelect) return;
+      const prev = catSelect.value;
+      const cats = getAccessibleCategories();
+      catSelect.innerHTML = `<option value="">All Categories</option>` +
+        cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      if (cats.some(c => c.name === prev)) {
+        catSelect.value = prev;
+      }
+    }
+
+    function updateTopStats() {
+      const accessibleLive = getAccessibleInventoryItems();
+      const liveVal = accessibleLive.reduce((sum, it) => sum + ((Number(it.price) || 0) * (Number(it.quantity) || 0)), 0);
+
+      document.getElementById('stat-total-weeks').textContent = weeklySnapshots.length;
+      document.getElementById('stat-live-items').textContent = accessibleLive.length;
+      document.getElementById('stat-live-value').textContent = '$' + liveVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // ==================== SNAPSHOT MODAL & SAVING ====================
+    window.openSnapshotModal = () => {
+      const modal = document.getElementById('snapshot-modal');
+      const weekInput = document.getElementById('snapshot-week-label');
+      const notesInput = document.getElementById('snapshot-notes');
+      const now = new Date();
+      weekInput.value = `Week of ${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      notesInput.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => weekInput.focus(), 50);
+    };
+
+    window.closeSnapshotModal = () => {
+      document.getElementById('snapshot-modal').classList.add('hidden');
+    };
+
+    document.getElementById('snapshot-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const weekLabel = document.getElementById('snapshot-week-label').value.trim();
+      const notes = document.getElementById('snapshot-notes').value.trim();
+      if (!weekLabel) return;
+
+      const btn = document.getElementById('snapshot-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const accessible = getAccessibleInventoryItems();
+        const snapshotItems = accessible.map(item => ({
+          sourceId: item.id,
+          itemNumber: item.itemNumber || '',
+          supplier: item.supplier || '',
+          name: item.name || '',
+          category: item.category || '',
+          subcategory: item.subcategory || '',
+          unitType: item.unitType || 'Unit',
+          price: Number(item.price) || 0,
+          minQty: Number(item.minQty ?? 10) || 0,
+          quantity: Number(item.quantity) || 0,
+          cases: item.cases ?? null,
+          qtyPerCase: item.qtyPerCase ?? null,
+          looseUnits: item.looseUnits ?? null,
+          rolls: item.rolls ?? null,
+          lbsPerRoll: item.lbsPerRoll ?? null
+        }));
+
+        const docRef = await addDoc(collection(db, 'weeklySnapshots'), {
+          weekLabel,
+          notes,
+          items: snapshotItems,
+          createdBy: getActorLabel(),
+          operatorName: selectedOperatorName || null,
+          createdAt: new Date().toISOString()
+        });
+
+        await writeActivityLog({
+          type: 'inventory',
+          action: 'Weekly Snapshot Saved',
+          target: weekLabel,
+          details: `Recorded snapshot "${weekLabel}" with ${snapshotItems.length} item(s)`
+        });
+
+        closeSnapshotModal();
+        populateSnapshotDropdown(docRef.id);
+        renderPastWeeksView();
+      } catch (err) {
+        alert("Failed to save weekly snapshot: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Snapshot';
+      }
+    });
+
+    function getSortedSnapshotsNewestFirst() {
+      return [...weeklySnapshots].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    }
+
+    function populateSnapshotDropdown(preferredId = null) {
+      const select = document.getElementById('week-snapshot-select');
+      if (!select) return;
+      const sorted = getSortedSnapshotsNewestFirst();
+      const prevVal = preferredId || select.value;
+
+      if (sorted.length === 0) {
+        select.innerHTML = `<option value="">No saved weeks yet</option>`;
+        return;
+      }
+
+      select.innerHTML = sorted.map((snap, idx) => {
+        const count = Array.isArray(snap.items) ? snap.items.filter(isItemAccessible).length : 0;
+        const tag = idx === 0 ? ' (Latest)' : '';
+        return `<option value="${snap.id}">${escapeHtml(snap.weekLabel)}${tag} — ${count} items</option>`;
+      }).join('');
+
+      if (prevVal && sorted.some(s => s.id === prevVal)) {
+        select.value = prevVal;
+      } else {
+        select.value = sorted[0].id;
+      }
+    }
+
+    function buildItemLookupMap(itemsList) {
+      const map = new Map();
+      (itemsList || []).forEach(it => {
+        const key = it.sourceId || `${(it.itemNumber || '').trim().toLowerCase()}||${(it.name || '').trim().toLowerCase()}`;
+        map.set(key, it);
+      });
+      return map;
+    }
+
+    function getComparisonRowsForSelectedWeek() {
+      const sorted = getSortedSnapshotsNewestFirst();
+      if (sorted.length === 0) {
+        return { selectedSnap: null, baselineLabel: '—', allRows: [], rows: [] };
+      }
+
+      const selectedId = document.getElementById('week-snapshot-select')?.value || sorted[0].id;
+      const idx = sorted.findIndex(s => s.id === selectedId);
+      const selectedSnap = idx >= 0 ? sorted[idx] : sorted[0];
+      const activeIdx = idx >= 0 ? idx : 0;
+
+      const olderSnap = activeIdx + 1 < sorted.length ? sorted[activeIdx + 1] : null;
+      const baselineLabel = olderSnap
+        ? `Previous Snapshot (${olderSnap.weekLabel})`
+        : 'Current Live Inventory (No older snapshot yet)';
+
+      const olderMap = buildItemLookupMap(
+        olderSnap
+          ? (olderSnap.items || []).filter(isItemAccessible)
+          : getAccessibleInventoryItems()
+      );
+
+      const snapItems = (selectedSnap.items || []).filter(isItemAccessible);
+      const search = (document.getElementById('week-search-input')?.value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('week-category-filter')?.value || '';
+      const usageFilter = document.getElementById('week-usage-filter')?.value || 'all';
+
+      const rows = snapItems.map(item => {
+        const key = item.sourceId || `${(item.itemNumber || '').trim().toLowerCase()}||${(item.name || '').trim().toLowerCase()}`;
+        const prior = olderMap.get(key);
+        const weekQty = Number(item.quantity) || 0;
+        const priorQty = prior != null ? (Number(prior.quantity) || 0) : null;
+        const price = Number(item.price) || 0;
+
+        let diff = null;
+        let trend = 'new_or_unmatched';
+        if (priorQty != null) {
+          diff = weekQty - priorQty;
+          if (diff < 0) trend = 'used_more';
+          else if (diff > 0) trend = 'used_less';
+          else trend = 'unchanged';
+        }
+
+        return {
+          ...item,
+          weekQty,
+          priorQty,
+          diff,
+          trend,
+          weekValue: weekQty * price
+        };
+      });
+
+      const filtered = rows.filter(r => {
+        const matchesSearch =
+          !search ||
+          (r.name || '').toLowerCase().includes(search) ||
+          (r.itemNumber || '').toLowerCase().includes(search) ||
+          (r.supplier || '').toLowerCase().includes(search) ||
+          (r.category || '').toLowerCase().includes(search) ||
+          (r.subcategory || '').toLowerCase().includes(search);
+
+        const matchesCat = !catFilter || r.category === catFilter;
+        const matchesUsage = usageFilter === 'all' || r.trend === usageFilter;
+        return matchesSearch && matchesCat && matchesUsage;
+      });
+
+      return { selectedSnap, baselineLabel, allRows: rows, rows: filtered };
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return '—';
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return isoString;
+      return `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    window.renderPastWeeksView = () => {
+      const tbody = document.getElementById('weeks-tbody');
+      const deleteBtn = document.getElementById('delete-week-btn');
+      const metaLabel = document.getElementById('week-meta-label');
+      const baseLabel = document.getElementById('week-baseline-label');
+      const moreCountEl = document.getElementById('week-used-more-count');
+      const lessCountEl = document.getElementById('week-used-less-count');
+      const weekValEl = document.getElementById('stat-week-value');
+      const notesBanner = document.getElementById('week-notes-banner');
+      const notesText = document.getElementById('week-notes-text');
+
+      if (!tbody) return;
+
+      const { selectedSnap, baselineLabel, allRows = [], rows } = getComparisonRowsForSelectedWeek();
+
+      if (!selectedSnap) {
+        metaLabel.textContent = 'No snapshot selected';
+        baseLabel.textContent = '—';
+        moreCountEl.textContent = '0';
+        lessCountEl.textContent = '0';
+        weekValEl.textContent = '$0.00';
+        notesBanner?.classList.add('hidden');
+        if (deleteBtn) deleteBtn.classList.add('hidden');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>+ Save Snapshot</strong> to record this week, or click <strong>Scan Item QR</strong> to log usage.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      if (deleteBtn) {
+        if (isOwnerUser) deleteBtn.classList.remove('hidden');
+        else deleteBtn.classList.add('hidden');
+      }
+
+      if (selectedSnap.notes && selectedSnap.notes.trim()) {
+        notesText.textContent = selectedSnap.notes.trim();
+        notesBanner.classList.remove('hidden');
+      } else {
+        notesBanner.classList.add('hidden');
+      }
+
+      metaLabel.textContent = `${selectedSnap.weekLabel} (${formatTimestamp(selectedSnap.createdAt)})`;
+      baseLabel.textContent = baselineLabel;
+
+      const usedMoreTotal = allRows.filter(r => r.trend === 'used_more').length;
+      const usedLessTotal = allRows.filter(r => r.trend === 'used_less').length;
+      const totalSnapVal = allRows.reduce((s, r) => s + r.weekValue, 0);
+
+      moreCountEl.textContent = `${usedMoreTotal} item${usedMoreTotal === 1 ? '' : 's'}`;
+      lessCountEl.textContent = `${usedLessTotal} item${usedLessTotal === 1 ? '' : 's'}`;
+      weekValEl.textContent = '$' + totalSnapVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="py-10 text-center text-slate-500">No snapshot items match your current filter.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const priorDisplay = r.priorQty != null ? r.priorQty.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '—';
+        const weekDisplay = r.weekQty.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+        let diffText = '—';
+        let badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700 whitespace-nowrap">Baseline</span>`;
+
+        if (r.diff !== null) {
+          const absDiff = Math.abs(r.diff).toLocaleString('en-US', { maximumFractionDigits: 2 });
+          if (r.diff < 0) {
+            diffText = `-${absDiff}`;
+            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">Used More (${absDiff})</span>`;
+          } else if (r.diff > 0) {
+            diffText = `+${absDiff}`;
+            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/20 whitespace-nowrap">Used Less (+${absDiff})</span>`;
+          } else {
+            diffText = '0';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">No Change</span>`;
+          }
+        }
+
+        const targetId = r.sourceId || '';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.itemNumber || '—')}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.supplier || '—')}</td>
+            <td class="py-2.5 px-3 font-medium text-white">${escapeHtml(r.name)}</td>
+            <td class="py-2.5 px-3 text-xs text-blue-300 whitespace-nowrap">${escapeHtml(r.category || '—')}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(r.subcategory || '—')}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300 whitespace-nowrap">${priorDisplay}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-white whitespace-nowrap">${weekDisplay}</td>
+            <td class="py-2.5 px-3 text-right ${r.diff < 0 ? 'text-rose-400 font-semibold' : (r.diff > 0 ? 'text-sky-400 font-semibold' : 'text-slate-300')} whitespace-nowrap">${diffText}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${badgeHtml}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-white whitespace-nowrap">$${r.weekValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              ${targetId ? `<button type="button" onclick="openQrLabelModal('${escapeHtml(targetId)}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs font-medium border border-slate-700 transition">QR</button>` : '<span class="text-slate-600">—</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.deleteSelectedSnapshot = async () => {
+      if (!isOwnerUser) return;
+      const snapId = document.getElementById('week-snapshot-select')?.value;
+      const snap = weeklySnapshots.find(s => s.id === snapId);
+      if (!snap) return;
+      if (!confirm(`Delete snapshot "${snap.weekLabel}"?`)) return;
+
+      await deleteDoc(doc(db, 'weeklySnapshots', snapId));
+      await writeActivityLog({
+        type: 'inventory',
+        action: 'Weekly Snapshot Deleted',
+        target: snap.weekLabel,
+        details: `Deleted weekly snapshot "${snap.weekLabel}"`
+      });
+    };
+
+    // ==================== EXCEL EXPORT ====================
+    window.exportPastWeekToExcel = async () => {
+      if (typeof ExcelJS === 'undefined') {
+        alert("Excel export library failed to load. Please check your internet connection and try again.");
+        return;
+      }
+
+      const { selectedSnap, baselineLabel, rows } = getComparisonRowsForSelectedWeek();
+      if (!selectedSnap || rows.length === 0) {
+        alert("No weekly snapshot rows available to export.");
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+      const safeLabel = (selectedSnap.weekLabel || 'Snapshot').replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'BAP Weekly History';
+      workbook.created = now;
+
+      const PALETTE = {
+        navy: 'FF0F172A',
+        royal: 'FF1E40AF',
+        iceTint: 'FFEFF6FF',
+        slateTint: 'FFF8FAFC',
+        rowAlt: 'FFF1F5F9',
+        white: 'FFFFFFFF',
+        moreBg: 'FFFEF2F2',
+        moreText: 'FFB91C1C',
+        lessBg: 'FFF0F9FF',
+        lessText: 'FF0369A1',
+        ink: 'FF0F172A',
+        muted: 'FF475569',
+        borderLight: 'FFCBD5E1'
+      };
+
+      const gridBorder = {
+        top: { style: 'thin', color: { argb: PALETTE.borderLight } },
+        left: { style: 'thin', color: { argb: PALETTE.borderLight } },
+        bottom: { style: 'thin', color: { argb: PALETTE.borderLight } },
+        right: { style: 'thin', color: { argb: PALETTE.borderLight } }
+      };
+
+      const ws = workbook.addWorksheet('Weekly Usage', {
+        views: [{ state: 'frozen', ySplit: 4 }]
+      });
+
+      ws.columns = [
+        { key: 'itemNumber', width: 16 },
+        { key: 'supplier', width: 22 },
+        { key: 'name', width: 32 },
+        { key: 'category', width: 20 },
+        { key: 'subcategory', width: 20 },
+        { key: 'priorQty', width: 14 },
+        { key: 'weekQty', width: 14 },
+        { key: 'qtyDiff', width: 14 },
+        { key: 'usageStatus', width: 24 },
+        { key: 'unitPrice', width: 14 },
+        { key: 'weekValue', width: 16 }
+      ];
+
+      ws.getRow(1).height = 30;
+      ws.mergeCells('A1:K1');
+      const titleCell = ws.getCell('A1');
+      titleCell.value = `Barry Ave Plating Co. — Weekly Inventory & Usage (${selectedSnap.weekLabel})`;
+      titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: PALETTE.white } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
+      titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+      ws.getRow(2).height = 22;
+      ws.mergeCells('A2:K2');
+      const metaCell = ws.getCell('A2');
+      metaCell.value = `Snapshot Date: ${formatTimestamp(selectedSnap.createdAt)}  |  Compared Against: ${baselineLabel}`;
+      metaCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: PALETTE.muted } };
+      metaCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.slateTint } };
+      metaCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+
+      ws.getRow(3).height = 8;
+
+      const headers = [
+        'Item #',
+        'Supplier',
+        'Name',
+        'Category',
+        'Subcategory',
+        'Prior Qty',
+        'Week Qty',
+        'Qty Diff',
+        'Usage Comparison',
+        'Unit Price ($)',
+        'Week Value ($)'
+      ];
+      const headerRow = ws.getRow(4);
+      headerRow.height = 26;
+      headers.forEach((h, idx) => {
+        const c = headerRow.getCell(idx + 1);
+        c.value = h;
+        c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.white } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.royal } };
+        c.border = gridBorder;
+        c.alignment = {
+          vertical: 'middle',
+          horizontal: [5, 6, 7, 9, 10].includes(idx) ? 'right' : (idx === 8 ? 'center' : 'left'),
+          wrapText: true
+        };
+      });
+
+      const firstDataRow = 5;
+      rows.forEach((r, idx) => {
+        const rowNum = firstDataRow + idx;
+        const row = ws.getRow(rowNum);
+        row.height = 22;
+
+        let statusText = 'No Prior Baseline';
+        if (r.trend === 'used_more') statusText = `Used More (${Math.abs(r.diff)} used)`;
+        else if (r.trend === 'used_less') statusText = `Used Less (+${r.diff} higher)`;
+        else if (r.trend === 'unchanged') statusText = 'No Change';
+
+        row.values = [
+          r.itemNumber || '',
+          r.supplier || '',
+          r.name || '',
+          r.category || '',
+          r.subcategory || '',
+          r.priorQty != null ? r.priorQty : '',
+          r.weekQty,
+          r.diff != null ? { formula: `G${rowNum}-F${rowNum}`, result: r.diff } : '',
+          statusText,
+          Number(r.price) || 0,
+          { formula: `G${rowNum}*J${rowNum}`, result: Number(r.weekValue.toFixed(2)) }
+        ];
+
+        let rowBg = idx % 2 === 1 ? PALETTE.rowAlt : PALETTE.white;
+        if (r.trend === 'used_more') rowBg = PALETTE.moreBg;
+        else if (r.trend === 'used_less') rowBg = PALETTE.lessBg;
+
+        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+          cell.font = { name: 'Calibri', size: 10, color: { argb: PALETTE.ink } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
+          cell.border = gridBorder;
+          cell.alignment = { vertical: 'middle', wrapText: true };
+
+          if (colNumber === 1) cell.alignment.horizontal = 'center';
+          else if (colNumber === 3) cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
+          else if (colNumber === 6 || colNumber === 7 || colNumber === 8) {
+            cell.alignment.horizontal = 'right';
+            cell.numFmt = '#,##0.##';
+            if (colNumber === 8 && r.diff != null) {
+              cell.font = {
+                name: 'Calibri',
+                size: 10,
+                bold: true,
+                color: { argb: r.diff < 0 ? PALETTE.moreText : (r.diff > 0 ? PALETTE.lessText : PALETTE.ink) }
+              };
+            }
+          } else if (colNumber === 9) {
+            cell.alignment.horizontal = 'center';
+            cell.font = {
+              name: 'Calibri',
+              size: 10,
+              bold: r.trend === 'used_more' || r.trend === 'used_less',
+              color: { argb: r.trend === 'used_more' ? PALETTE.moreText : (r.trend === 'used_less' ? PALETTE.lessText : PALETTE.ink) }
+            };
+          } else if (colNumber === 10 || colNumber === 11) {
+            cell.alignment.horizontal = 'right';
+            cell.numFmt = '$#,##0.00';
+            if (colNumber === 11) cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
+          }
+        });
+      });
+
+      const lastDataRow = firstDataRow + rows.length - 1;
+      const totalRowNum = lastDataRow + 1;
+      const totalWeekQty = rows.reduce((s, x) => s + x.weekQty, 0);
+      const totalWeekVal = rows.reduce((s, x) => s + x.weekValue, 0);
+
+      const totalRow = ws.getRow(totalRowNum);
+      totalRow.height = 24;
+      totalRow.values = [
+        `TOTAL (${rows.length} items)`,
+        '',
+        '',
+        '',
+        '',
+        '',
+        { formula: `SUM(G${firstDataRow}:G${lastDataRow})`, result: totalWeekQty },
+        '',
+        '',
+        '',
+        { formula: `SUM(K${firstDataRow}:K${lastDataRow})`, result: Number(totalWeekVal.toFixed(2)) }
+      ];
+
+      totalRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: PALETTE.ink } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.iceTint } };
+        cell.border = {
+          top: { style: 'medium', color: { argb: PALETTE.royal } },
+          bottom: { style: 'double', color: { argb: PALETTE.royal } },
+          left: { style: 'thin', color: { argb: PALETTE.borderLight } },
+          right: { style: 'thin', color: { argb: PALETTE.borderLight } }
+        };
+        cell.alignment = { vertical: 'middle' };
+        if (colNumber === 7) {
+          cell.alignment.horizontal = 'right';
+          cell.numFmt = '#,##0.##';
+        } else if (colNumber === 11) {
+          cell.alignment.horizontal = 'right';
+          cell.numFmt = '$#,##0.00';
+        }
+      });
+
+      const wsSummary = workbook.addWorksheet('Summary');
+      wsSummary.columns = [
+        { key: 'metric', width: 32 },
+        { key: 'value', width: 22 }
+      ];
+      wsSummary.mergeCells('A1:B1');
+      const sTitle = wsSummary.getCell('A1');
+      sTitle.value = `Weekly Usage Summary — ${selectedSnap.weekLabel}`;
+      sTitle.font = { name: 'Calibri', size: 13, bold: true, color: { argb: PALETTE.white } };
+      sTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: PALETTE.navy } };
+      sTitle.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      wsSummary.getRow(1).height = 26;
+
+      const summaryRows = [
+        { label: 'Compared Items', value: rows.length, fmt: '#,##0' },
+        { label: 'Items Used More', value: rows.filter(x => x.trend === 'used_more').length, fmt: '#,##0' },
+        { label: 'Items Used Less / Restocked', value: rows.filter(x => x.trend === 'used_less').length, fmt: '#,##0' },
+        { label: 'Unchanged Items', value: rows.filter(x => x.trend === 'unchanged').length, fmt: '#,##0' },
+        { label: 'Snapshot Stock Value ($)', value: Number(totalWeekVal.toFixed(2)), fmt: '$#,##0.00' }
+      ];
+
+      summaryRows.forEach((m, i) => {
+        const r = wsSummary.getRow(3 + i);
+        r.height = 22;
+        const c1 = r.getCell(1);
+        const c2 = r.getCell(2);
+        c1.value = m.label;
+        c2.value = m.value;
+        c1.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.ink } };
+        c2.font = { name: 'Calibri', size: 10, bold: true, color: { argb: PALETTE.royal } };
+        c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i % 2 === 1 ? PALETTE.rowAlt : PALETTE.white } };
+        c2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i % 2 === 1 ? PALETTE.rowAlt : PALETTE.white } };
+        c1.border = gridBorder;
+        c2.border = gridBorder;
+        c1.alignment = { vertical: 'middle', horizontal: 'left' };
+        c2.alignment = { vertical: 'middle', horizontal: 'right' };
+        c2.numFmt = m.fmt;
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const filename = `BAP_Weekly_Usage_${safeLabel}_${dateStr}.xlsx`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      await writeActivityLog({
+        type: 'inventory',
+        action: 'Exported Weekly Excel',
+        target: filename,
+        details: `Exported weekly usage comparison for "${selectedSnap.weekLabel}" (${rows.length} items) to ${filename}`
+      });
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
 </body>
 </html>
