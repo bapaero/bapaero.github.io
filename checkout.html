@@ -228,15 +228,15 @@
         </div>
       </div>
 
-      <!-- ==================== RECENTS SECTION BELOW ==================== -->
+      <!-- ==================== RECENTS: SCANNER CHECKOUT HISTORY ==================== -->
       <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
         <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-white">Recents</h2>
-            <p class="text-xs text-slate-400">Recent quantity additions, deductions, and QR scans.</p>
+            <p class="text-xs text-slate-400">History of items checked out via the QR scanner.</p>
           </div>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-300 border border-blue-500/20">
-            LIVE FEED
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+            SCANNER CHECKOUTS
           </span>
         </div>
 
@@ -247,13 +247,13 @@
                 <th class="py-2.5 px-3 whitespace-nowrap">Time</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
                 <th class="py-2.5 px-3 whitespace-nowrap">Item</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Action</th>
-                <th class="py-2.5 px-3 whitespace-nowrap">Details</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Checked Out</th>
+                <th class="py-2.5 px-3 text-right whitespace-nowrap">Remaining Qty</th>
               </tr>
             </thead>
             <tbody id="recents-tbody" class="divide-y divide-slate-800/70 text-xs">
               <tr>
-                <td colspan="5" class="py-8 text-center text-slate-500">No recent quantity changes yet.</td>
+                <td colspan="5" class="py-8 text-center text-slate-500">No items checked out via the scanner yet.</td>
               </tr>
             </tbody>
           </table>
@@ -317,7 +317,7 @@
         <div class="flex flex-wrap gap-2 justify-end">
           <button type="button" onclick="applyScannedQtyChange(-1)"
             class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
-            - Remove Qty
+            - Check Out Qty
           </button>
           <button type="button" onclick="applyScannedQtyChange(1)"
             class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
@@ -447,13 +447,12 @@
     let currentUser = null;
     let currentUserProfile = null;
     let isOwnerUser = false;
-    let lastLoggedSessionUid = null;
 
     let inventoryItems = [];
     let categoriesData = [];
     let categoryGroupsData = [];
     let operatorNamesDocs = [];
-    let recentLogs = [];
+    let recentCheckouts = [];
     let selectedOperatorName = localStorage.getItem(OPERATOR_STORAGE_KEY) || '';
 
     let scannedMatchedItem = null;
@@ -463,7 +462,7 @@
     let unsubscribeCategories = null;
     let unsubscribeGroups = null;
     let unsubscribeNames = null;
-    let unsubscribeRecents = null;
+    let unsubscribeCheckouts = null;
     let unsubscribeUserDoc = null;
 
     function subKey(catName, subName) {
@@ -575,23 +574,25 @@
       }
     }
 
-    async function writeActivityLog({ type, action, target, details }) {
+    async function recordScannerCheckout({ item, quantityCheckedOut, remainingQty }) {
       const actorEmail = currentUser?.email || auth.currentUser?.email || 'Unknown User';
       const actorUid = currentUser?.uid || auth.currentUser?.uid || 'unknown';
-      const chosenName = selectedOperatorName || null;
       try {
-        await addDoc(collection(db, 'activityLogs'), {
-          type,
-          action,
-          target,
-          details,
-          operatorName: chosenName,
+        await addDoc(collection(db, 'scannerCheckouts'), {
+          itemId: item.id,
+          itemNumber: item.itemNumber || '',
+          itemName: item.name || 'Unnamed Item',
+          category: item.category || '',
+          subcategory: item.subcategory || '',
+          quantityCheckedOut: Number(quantityCheckedOut) || 0,
+          remainingQty: Number(remainingQty) || 0,
+          operatorName: selectedOperatorName || null,
           userEmail: actorEmail,
           userId: actorUid,
           timestamp: new Date().toISOString()
         });
       } catch (err) {
-        console.error("Failed to write activity log:", err);
+        console.error("Failed to record scanner checkout:", err);
       }
     }
 
@@ -713,7 +714,7 @@
     };
 
     // ==================== ADD OR REMOVE QUANTITY ====================
-    async function adjustItemQuantityById(itemId, direction, amountOverride = null, sourceLabel = 'Qty Control') {
+    async function adjustItemQuantityById(itemId, direction, amountOverride = null, fromScanner = false) {
       const item = getAccessibleInventoryItems().find(i => i.id === itemId);
       if (!item) return null;
 
@@ -730,6 +731,7 @@
 
       const currentQty = Number(item.quantity) || 0;
       const nextQty = Math.max(0, Number((currentQty + (direction * amount)).toFixed(4)));
+      const actualCheckedOut = direction < 0 ? Math.min(currentQty, amount) : 0;
 
       await updateDoc(doc(db, 'inventory', item.id), {
         quantity: nextQty,
@@ -737,20 +739,20 @@
         updatedAt: new Date().toISOString()
       });
 
-      const verb = direction < 0 ? 'Removed' : 'Added';
-      await writeActivityLog({
-        type: 'inventory',
-        action: direction < 0 ? 'Qty Removed' : 'Qty Added',
-        target: item.name || item.id,
-        details: `${verb} ${amount} via ${sourceLabel} (${currentQty} -> ${nextQty})`
-      });
+      if (fromScanner && direction < 0 && actualCheckedOut > 0) {
+        await recordScannerCheckout({
+          item,
+          quantityCheckedOut: actualCheckedOut,
+          remainingQty: nextQty
+        });
+      }
 
       return nextQty;
     }
 
     window.handleRowQtyAdjust = async (itemId, direction) => {
       try {
-        await adjustItemQuantityById(itemId, direction, null, 'Table');
+        await adjustItemQuantityById(itemId, direction, null, false);
       } catch (err) {
         alert("Failed to update quantity: " + err.message);
       }
@@ -828,11 +830,13 @@
       }
 
       try {
-        const nextQty = await adjustItemQuantityById(scannedMatchedItem.id, direction, deltaInput, 'QR Scanner');
+        const nextQty = await adjustItemQuantityById(scannedMatchedItem.id, direction, deltaInput, true);
         if (nextQty === null) return;
         scannedMatchedItem = { ...scannedMatchedItem, quantity: nextQty };
         document.getElementById('scanned-item-qty').textContent = nextQty.toLocaleString('en-US', { maximumFractionDigits: 2 });
-        statusEl.textContent = `Updated "${scannedMatchedItem.name}" quantity to ${nextQty}.`;
+        statusEl.textContent = direction < 0
+          ? `Checked out ${deltaInput} of "${scannedMatchedItem.name}" (${nextQty} remaining).`
+          : `Added ${deltaInput} to "${scannedMatchedItem.name}" (${nextQty} total).`;
         statusEl.className = 'text-xs font-medium rounded-lg p-2.5 bg-sky-500/10 text-sky-300 border border-sky-500/30';
         statusEl.classList.remove('hidden');
       } catch (err) {
@@ -1001,27 +1005,18 @@
       if (unsubscribeCategories) { unsubscribeCategories(); unsubscribeCategories = null; }
       if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
       if (unsubscribeNames) { unsubscribeNames(); unsubscribeNames = null; }
-      if (unsubscribeRecents) { unsubscribeRecents(); unsubscribeRecents = null; }
+      if (unsubscribeCheckouts) { unsubscribeCheckouts(); unsubscribeCheckouts = null; }
       if (unsubscribeUserDoc) { unsubscribeUserDoc(); unsubscribeUserDoc = null; }
     }
 
     window.handleLogout = async () => {
       await closeScannerModal();
-      if (currentUser) {
-        await writeActivityLog({
-          type: 'auth',
-          action: 'Logged Out',
-          target: currentUser.email,
-          details: 'Signed out of Qty & QR Portal'
-        });
-      }
       cleanupListeners();
-      lastLoggedSessionUid = null;
       currentUser = null;
       currentUserProfile = null;
       isOwnerUser = false;
       inventoryItems = [];
-      recentLogs = [];
+      recentCheckouts = [];
       await signOut(auth);
     };
 
@@ -1062,16 +1057,6 @@
             renderActiveOperatorBadge();
             updateAccessBadge();
             startRealtimeListeners();
-
-            if (lastLoggedSessionUid !== user.uid) {
-              lastLoggedSessionUid = user.uid;
-              await writeActivityLog({
-                type: 'auth',
-                action: 'Logged In',
-                target: user.email,
-                details: 'Started session on Qty & QR Portal'
-              });
-            }
           } else {
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('pending-email-display').textContent = user.email;
@@ -1084,8 +1069,7 @@
         currentUserProfile = null;
         isOwnerUser = false;
         inventoryItems = [];
-        recentLogs = [];
-        lastLoggedSessionUid = null;
+        recentCheckouts = [];
         document.getElementById('app-screen').classList.add('hidden');
         document.getElementById('pending-screen').classList.add('hidden');
         document.getElementById('auth-screen').classList.remove('hidden');
@@ -1134,12 +1118,9 @@
         });
       }
 
-      if (!unsubscribeRecents) {
-        unsubscribeRecents = onSnapshot(query(collection(db, 'activityLogs'), orderBy('timestamp', 'desc'), limit(40)), (snapshot) => {
-          recentLogs = snapshot.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .filter(entry => entry.type === 'inventory')
-            .slice(0, 15);
+      if (!unsubscribeCheckouts) {
+        unsubscribeCheckouts = onSnapshot(query(collection(db, 'scannerCheckouts'), orderBy('timestamp', 'desc'), limit(25)), (snapshot) => {
+          recentCheckouts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
           renderRecentsTable();
         });
       }
@@ -1249,33 +1230,34 @@
       const tbody = document.getElementById('recents-tbody');
       if (!tbody) return;
 
-      if (recentLogs.length === 0) {
+      if (recentCheckouts.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-8 text-center text-slate-500">No recent quantity changes yet.</td>
+            <td colspan="5" class="py-8 text-center text-slate-500">No items checked out via the scanner yet.</td>
           </tr>
         `;
         return;
       }
 
-      tbody.innerHTML = recentLogs.map(entry => {
-        const isRemove = (entry.action || '').toLowerCase().includes('remov') || (entry.action || '').toLowerCase().includes('delet');
-        const badgeClass = isRemove
-          ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-          : 'bg-sky-500/10 text-sky-300 border-sky-500/20';
+      tbody.innerHTML = recentCheckouts.map(entry => {
         const personLabel = entry.operatorName || entry.userEmail || 'Unknown';
+        const outQty = (Number(entry.quantityCheckedOut) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        const remQty = (Number(entry.remainingQty) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        const itemLabel = entry.itemNumber
+          ? `${entry.itemName || 'Unnamed'} (${entry.itemNumber})`
+          : (entry.itemName || 'Unnamed');
 
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-2.5 px-3 text-slate-400 font-mono text-[11px] whitespace-nowrap">${escapeHtml(formatTimestamp(entry.timestamp))}</td>
             <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${escapeHtml(personLabel)}</td>
-            <td class="py-2.5 px-3 font-medium text-blue-300 whitespace-nowrap">${escapeHtml(entry.target || '—')}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeClass}">
-                ${escapeHtml(entry.action || 'Update')}
+            <td class="py-2.5 px-3 font-medium text-blue-300">${escapeHtml(itemLabel)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                -${escapeHtml(outQty)}
               </span>
             </td>
-            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(entry.details || '—')}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-200 whitespace-nowrap">${escapeHtml(remQty)}</td>
           </tr>
         `;
       }).join('');
