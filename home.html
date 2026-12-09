@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,17 +14,21 @@
       background-color: #090d16;
       color: #f8fafc;
     }
+
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
+
     ::-webkit-scrollbar-track {
       background: #0f172a;
     }
+
     ::-webkit-scrollbar-thumb {
       background: #334155;
       border-radius: 3px;
     }
+
     ::-webkit-scrollbar-thumb:hover {
       background: #475569;
     }
@@ -34,6 +39,7 @@
         background-color: #ffffff !important;
         color: #000000 !important;
       }
+
       #auth-screen,
       #pending-screen,
       #app-screen,
@@ -43,23 +49,27 @@
       #log-auth-modal {
         display: none !important;
       }
+
       #print-area {
         display: block !important;
         width: 100% !important;
         padding: 0 !important;
         margin: 0 !important;
       }
+
       #print-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 12px;
         color: #000000;
       }
+
       #print-table th,
       #print-table td {
         border: 1px solid #000000;
         padding: 7px 10px;
       }
+
       .print-group-header {
         background-color: #a6a6a6 !important;
         -webkit-print-color-adjust: exact;
@@ -71,6 +81,7 @@
         letter-spacing: 0.04em;
         color: #000000 !important;
       }
+
       .print-sub-header {
         background-color: #efefef !important;
         -webkit-print-color-adjust: exact;
@@ -81,12 +92,14 @@
         letter-spacing: 0.03em;
         color: #000000 !important;
       }
+
       .print-blank-row td {
         height: 26px;
       }
     }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-600 selection:text-white">
 
   <!-- ==================== DEDICATED PRINT LAYOUT (HIDDEN ON SCREEN) ==================== -->
@@ -110,10 +123,12 @@
   </div>
 
   <!-- ==================== AUTHENTICATION SCREEN ==================== -->
-  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-[#090d16]">
+  <div id="auth-screen"
+    class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-[#090d16]">
     <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-8 backdrop-blur-sm">
       <div class="flex flex-col items-center text-center mb-8">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-900/40 border border-blue-400/20 mb-4">
+        <div
+          class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-900/40 border border-blue-400/20 mb-4">
           <span class="text-2xl font-extrabold tracking-tight text-white">BAP</span>
         </div>
         <h1 class="text-2xl font-bold tracking-tight text-white">BAP Inventory</h1>
@@ -122,15 +137,19 @@
       </div>
 
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-6">
-        <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition">
+        <button id="tab-login" type="button" onclick="switchAuthTab('login')"
+          class="py-2 text-sm font-medium rounded-lg bg-blue-600 text-white shadow transition">
           Sign In
         </button>
-        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition">
+        <button id="tab-register" type="button" onclick="switchAuthTab('register')"
+          class="py-2 text-sm font-medium rounded-lg text-slate-400 hover:text-white transition">
           Create Account
         </button>
       </div>
 
-      <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium"></div>
+      <div id="auth-error"
+        class="hidden mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium">
+      </div>
 
       <form id="auth-form" class="space-y-4">
         <div>
@@ -152,17 +171,22 @@
   </div>
 
   <!-- ==================== PENDING APPROVAL SCREEN ==================== -->
-  <div id="pending-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-[#090d16]">
-    <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-8 text-center backdrop-blur-sm">
-      <div class="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mx-auto mb-4 text-sky-400 text-2xl">
+  <div id="pending-screen"
+    class="hidden min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#090d16] to-[#090d16]">
+    <div
+      class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-8 text-center backdrop-blur-sm">
+      <div
+        class="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mx-auto mb-4 text-sky-400 text-2xl">
         ...
       </div>
       <h2 class="text-xl font-bold text-white mb-2">Account Pending Approval</h2>
-      <p class="text-sm text-slate-400 mb-6">Your registration has been recorded. An administrator must approve your account before you can access the BAP Inventory dashboard.</p>
+      <p class="text-sm text-slate-400 mb-6">Your registration has been recorded. An administrator must approve your
+        account before you can access the BAP Inventory dashboard.</p>
       <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 mb-6 text-xs text-slate-300">
         Signed in as: <span id="pending-email-display" class="font-medium text-blue-400"></span>
       </div>
-      <button onclick="handleLogout()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl transition">
+      <button onclick="handleLogout()"
+        class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl transition">
         Sign Out / Switch Account
       </button>
     </div>
@@ -180,36 +204,46 @@
           </button>
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP Inventory</span>
-              <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
+              <span class="font-bold text-sm sm:text-base text-white tracking-tight whitespace-nowrap">BAP
+                Inventory</span>
+              <span
+                class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                 LIVE SYNC
               </span>
-              <span id="access-scope-badge" class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
+              <span id="access-scope-badge"
+                class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
                 SCOPED
               </span>
             </div>
-            <p class="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap">Barry Ave Plating Co. • Los Angeles, CA</p>
+            <p class="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap">Barry Ave Plating Co. • Los Angeles,
+              CA</p>
           </div>
         </div>
 
         <nav class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
-          <button id="nav-inventory" onclick="switchView('inventory')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap">
+          <button id="nav-inventory" onclick="switchView('inventory')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white transition whitespace-nowrap">
             Inventory
           </button>
-          <button id="nav-weeks" onclick="switchView('weeks')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
+          <button id="nav-weeks" onclick="switchView('weeks')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
             Past Weeks
           </button>
-          <button id="nav-categories" onclick="switchView('categories')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
+          <button id="nav-categories" onclick="switchView('categories')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
             Categories
           </button>
-          <button id="nav-groups" onclick="switchView('groups')" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
+          <button id="nav-groups" onclick="switchView('groups')"
+            class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition whitespace-nowrap">
             Groups &amp; Access
           </button>
         </nav>
 
         <div class="flex items-center gap-2.5 shrink-0">
-          <span id="user-email-display" class="hidden lg:inline-block text-xs text-slate-400 truncate max-w-[160px]"></span>
-          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition whitespace-nowrap">
+          <span id="user-email-display"
+            class="hidden lg:inline-block text-xs text-slate-400 truncate max-w-[160px]"></span>
+          <button onclick="handleLogout()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition whitespace-nowrap">
             Sign Out
           </button>
         </div>
@@ -239,9 +273,11 @@
 
       <!-- ==================== INVENTORY VIEW ==================== -->
       <div id="view-inventory" class="space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
           <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-            <input type="text" id="search-input" oninput="renderInventory()" placeholder="Search item #, supplier, or name..."
+            <input type="text" id="search-input" oninput="renderInventory()"
+              placeholder="Search item #, supplier, or name..."
               class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
             <select id="filter-category" onchange="onFilterCategoryChange()"
               class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500 max-w-[200px]">
@@ -254,18 +290,29 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openSnapshotModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
+            <button type="button" onclick="openSnapshotModal()"
+              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl transition flex items-center gap-1.5 whitespace-nowrap">
               <span>Save Snapshot</span>
             </button>
-            <button type="button" onclick="exportInventoryToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
-              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <button type="button" onclick="exportInventoryToExcel()"
+              class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+              </svg>
               <span>Export Excel</span>
             </button>
-            <button type="button" onclick="openPrintModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
-              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <button type="button" onclick="openPrintModal()"
+              class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                </path>
+              </svg>
               <span>Print</span>
             </button>
-            <button type="button" onclick="openItemModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center gap-1 whitespace-nowrap">
+            <button type="button" onclick="openItemModal()"
+              class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl shadow-lg shadow-blue-900/30 transition flex items-center gap-1 whitespace-nowrap">
               <span>+ Add Item</span>
             </button>
           </div>
@@ -284,7 +331,8 @@
                     ALL INVENTORY
                   </th>
                 </tr>
-                <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <tr
+                  class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <th class="py-2.5 px-3 border-r border-slate-800/70 whitespace-nowrap">Item #</th>
                   <th class="py-2.5 px-3 border-r border-slate-700 whitespace-nowrap">Supplier</th>
                   <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
@@ -309,13 +357,15 @@
 
       <!-- ==================== PAST WEEKS HISTORY & USAGE VIEW ==================== -->
       <div id="view-weeks" class="hidden space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap gap-2.5 justify-between items-center">
           <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
             <select id="week-snapshot-select" onchange="renderPastWeeksView()"
               class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-blue-500 max-w-[240px]">
               <option value="">Select a saved week...</option>
             </select>
-            <input type="text" id="week-search-input" oninput="renderPastWeeksView()" placeholder="Search item, supplier, or category..."
+            <input type="text" id="week-search-input" oninput="renderPastWeeksView()"
+              placeholder="Search item, supplier, or category..."
               class="flex-1 min-w-[180px] max-w-xs px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
             <select id="week-usage-filter" onchange="renderPastWeeksView()"
               class="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-blue-500">
@@ -327,28 +377,37 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openSnapshotModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl transition flex items-center gap-1 whitespace-nowrap">
+            <button type="button" onclick="openSnapshotModal()"
+              class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-xl transition flex items-center gap-1 whitespace-nowrap">
               <span>+ Save Snapshot</span>
             </button>
-            <button type="button" onclick="exportPastWeekToExcel()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
-              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <button type="button" onclick="exportPastWeekToExcel()"
+              class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl border border-slate-700 transition flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+              </svg>
               <span>Export Excel</span>
             </button>
-            <button type="button" id="delete-week-btn" onclick="deleteSelectedSnapshot()" class="hidden px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium rounded-xl border border-rose-500/30 transition whitespace-nowrap">
+            <button type="button" id="delete-week-btn" onclick="deleteSelectedSnapshot()"
+              class="hidden px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium rounded-xl border border-rose-500/30 transition whitespace-nowrap">
               Delete Week
             </button>
           </div>
         </div>
 
         <!-- Selected Week Summary Strip -->
-        <div id="week-comparison-banner" class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div id="week-comparison-banner"
+          class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div class="min-w-0">
             <span class="text-slate-400 block">Selected Snapshot</span>
-            <span id="week-meta-label" class="text-white font-semibold text-xs sm:text-sm mt-0.5 block truncate">No snapshot selected</span>
+            <span id="week-meta-label" class="text-white font-semibold text-xs sm:text-sm mt-0.5 block truncate">No
+              snapshot selected</span>
           </div>
           <div class="min-w-0">
             <span class="text-slate-400 block">Compared Against</span>
-            <span id="week-baseline-label" class="text-blue-300 font-semibold text-xs sm:text-sm mt-0.5 block truncate">—</span>
+            <span id="week-baseline-label"
+              class="text-blue-300 font-semibold text-xs sm:text-sm mt-0.5 block truncate">—</span>
           </div>
           <div>
             <span class="text-slate-400 block">Items Used More</span>
@@ -365,7 +424,8 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <tr
+                  class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <th class="py-2.5 px-3 whitespace-nowrap">Item #</th>
                   <th class="py-2.5 px-3 whitespace-nowrap">Supplier</th>
                   <th class="py-2.5 px-3 whitespace-nowrap">Name</th>
@@ -380,7 +440,8 @@
               </thead>
               <tbody id="weeks-tbody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
                 <tr>
-                  <td colspan="10" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click <strong>+ Save Snapshot</strong> to record this week.</td>
+                  <td colspan="10" class="py-12 text-center text-slate-500">No weekly snapshots saved yet. Click
+                    <strong>+ Save Snapshot</strong> to record this week.</td>
                 </tr>
               </tbody>
             </table>
@@ -393,11 +454,13 @@
         <div id="category-forms-column" class="space-y-6">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <h3 class="text-base font-semibold text-white mb-1">Add Category</h3>
-            <p class="text-xs text-slate-400 mb-4">Create a primary inventory group (e.g., Chemicals, Anodes, Al Wire, PPE).</p>
+            <p class="text-xs text-slate-400 mb-4">Create a primary inventory group (e.g., Chemicals, Anodes, Al Wire,
+              PPE).</p>
             <form id="add-category-form" class="space-y-3">
               <input type="text" id="new-category-name" required placeholder="Category name..."
                 class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-              <button type="submit" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition">
+              <button type="submit"
+                class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition">
                 Save Category
               </button>
             </form>
@@ -413,7 +476,8 @@
               </select>
               <input type="text" id="new-subcategory-name" required placeholder="Subcategory name..."
                 class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
-              <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl transition">
+              <button type="submit"
+                class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-xl transition">
                 Save Subcategory
               </button>
             </form>
@@ -424,7 +488,8 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-base font-semibold text-white">Category Structure</h3>
-              <p id="categories-subtitle" class="text-xs text-slate-400">Manage your plating facility categories and subcategories.</p>
+              <p id="categories-subtitle" class="text-xs text-slate-400">Manage your plating facility categories and
+                subcategories.</p>
             </div>
           </div>
           <div id="categories-list" class="space-y-3">
@@ -435,17 +500,22 @@
 
       <!-- ==================== OWNER-ONLY GROUPS & USER PERMISSIONS VIEW ==================== -->
       <div id="view-groups" class="hidden space-y-6">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-lg font-bold text-white">User Category &amp; Subcategory Groups</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 OWNER ONLY
               </span>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Only you can view or manage this section. Create groups like <strong class="text-slate-200">Group 1</strong>, assign categories and/or subcategories, and control user access.</p>
+            <p class="text-xs text-slate-400 mt-1">Only you can view or manage this section. Create groups like <strong
+                class="text-slate-200">Group 1</strong>, assign categories and/or subcategories, and control user
+              access.</p>
           </div>
-          <button type="button" onclick="createNextNumberedGroup()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-900/30 transition shrink-0">
+          <button type="button" onclick="createNextNumberedGroup()"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-900/30 transition shrink-0">
             + Quick Add Next Group
           </button>
         </div>
@@ -454,7 +524,8 @@
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h4 id="group-form-title" class="text-base font-semibold text-white">Create Group</h4>
-              <button type="button" onclick="resetGroupForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
+              <button type="button" onclick="resetGroupForm()"
+                class="text-xs text-slate-400 hover:text-white">Reset</button>
             </div>
             <form id="group-form" class="space-y-4">
               <input type="hidden" id="group-edit-id" />
@@ -465,21 +536,27 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Categories (Entire Category)</label>
-                <div id="group-categories-checkboxes" class="space-y-2 max-h-40 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Categories (Entire
+                  Category)</label>
+                <div id="group-categories-checkboxes"
+                  class="space-y-2 max-h-40 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
                   <p class="text-xs text-slate-500">Loading categories...</p>
                 </div>
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Subcategories (Specific Sub-Groups)</label>
-                <div id="group-subcategories-checkboxes" class="space-y-2 max-h-52 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Subcategories (Specific
+                  Sub-Groups)</label>
+                <div id="group-subcategories-checkboxes"
+                  class="space-y-2 max-h-52 overflow-y-auto p-3 bg-slate-950 border border-slate-800 rounded-xl">
                   <p class="text-xs text-slate-500">Loading subcategories...</p>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-1">Selecting a subcategory grants access to that subcategory even if its parent category is unchecked above.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Selecting a subcategory grants access to that subcategory
+                  even if its parent category is unchecked above.</p>
               </div>
 
-              <button type="submit" id="group-submit-btn" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition">
+              <button type="submit" id="group-submit-btn"
+                class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-xl transition">
                 Save Group
               </button>
             </form>
@@ -487,7 +564,8 @@
 
           <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <h4 class="text-base font-semibold text-white mb-1">Configured Groups</h4>
-            <p class="text-xs text-slate-400 mb-4">Each group controls which categories and subcategories its assigned users can access.</p>
+            <p class="text-xs text-slate-400 mb-4">Each group controls which categories and subcategories its assigned
+              users can access.</p>
             <div id="groups-list" class="space-y-3">
               <p class="text-sm text-slate-500 py-6 text-center">No groups created yet.</p>
             </div>
@@ -498,7 +576,8 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
               <h4 class="text-base font-semibold text-white">User Access, Group &amp; Subcategory Assignments</h4>
-              <p class="text-xs text-slate-400">Approve accounts, assign users to groups (like Group 1), or grant direct category/subcategory permissions.</p>
+              <p class="text-xs text-slate-400">Approve accounts, assign users to groups (like Group 1), or grant direct
+                category/subcategory permissions.</p>
             </div>
           </div>
           <div id="users-permissions-list" class="space-y-3">
@@ -509,15 +588,18 @@
 
       <!-- ==================== HIDDEN ACTIVITY & AUTH LOG VIEW ==================== -->
       <div id="view-logs" class="hidden space-y-5">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <div class="flex items-center gap-2.5">
               <h3 class="text-lg font-bold text-white">Session &amp; Change Audit Log</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 PROTECTED VIEW
               </span>
             </div>
-            <p class="text-xs text-slate-400 mt-1">Tracks active session, sign-in/sign-out history, and all inventory or category changes by user.</p>
+            <p class="text-xs text-slate-400 mt-1">Tracks active session, sign-in/sign-out history, and all inventory or
+              category changes by user.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="log-filter-type" onchange="renderLogsView()"
@@ -538,7 +620,8 @@
           </div>
         </div>
 
-        <div class="bg-slate-900 border border-blue-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div
+          class="bg-slate-900 border border-blue-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0"></span>
             <div>
@@ -555,7 +638,8 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <tr
+                  class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   <th class="py-3 px-4">Timestamp</th>
                   <th class="py-3 px-4">User</th>
                   <th class="py-3 px-4">Action</th>
@@ -577,14 +661,16 @@
   </div>
 
   <!-- ==================== SAVE WEEKLY SNAPSHOT MODAL ==================== -->
-  <div id="snapshot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="snapshot-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-bold text-white">Save Weekly Snapshot</h3>
           <p class="text-xs text-slate-400">Record current inventory quantities to compare weekly usage.</p>
         </div>
-        <button onclick="closeSnapshotModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button onclick="closeSnapshotModal()"
+          class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
       <form id="snapshot-form" class="space-y-4">
@@ -599,10 +685,12 @@
             class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-          <button type="button" onclick="closeSnapshotModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+          <button type="button" onclick="closeSnapshotModal()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
             Cancel
           </button>
-          <button type="submit" id="snapshot-submit-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">
+          <button type="submit" id="snapshot-submit-btn"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">
             Save Snapshot
           </button>
         </div>
@@ -611,13 +699,17 @@
   </div>
 
   <!-- ==================== HIDDEN LOG ACCESS LOGIN MODAL ==================== -->
-  <div id="log-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="log-auth-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+          <div
+            class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+              </path>
             </svg>
           </div>
           <div>
@@ -625,10 +717,13 @@
             <p class="text-[11px] text-slate-400">Verify credentials to open activity logs</p>
           </div>
         </div>
-        <button type="button" onclick="closeLogAuthModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button type="button" onclick="closeLogAuthModal()"
+          class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
-      <div id="log-auth-error" class="hidden mb-3 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium"></div>
+      <div id="log-auth-error"
+        class="hidden mb-3 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-medium">
+      </div>
 
       <form id="log-auth-form" class="space-y-3.5">
         <div>
@@ -642,10 +737,12 @@
             class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition" />
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-          <button type="button" onclick="closeLogAuthModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+          <button type="button" onclick="closeLogAuthModal()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
             Cancel
           </button>
-          <button type="submit" id="log-auth-submit-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium shadow-lg shadow-blue-900/30 transition">
+          <button type="submit" id="log-auth-submit-btn"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium shadow-lg shadow-blue-900/30 transition">
             Unlock Audit Log
           </button>
         </div>
@@ -654,8 +751,10 @@
   </div>
 
   <!-- ==================== ADD / EDIT ITEM MODAL ==================== -->
-  <div id="item-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+  <div id="item-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
         <h3 id="modal-title" class="text-lg font-bold text-white">Add Inventory Item</h3>
         <button onclick="closeItemModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
@@ -725,7 +824,8 @@
               class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1" title="Minimum quantity required in stock">Min Stock Qty *</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1" title="Minimum quantity required in stock">Min
+              Stock Qty *</label>
             <input type="number" id="item-min-qty" required min="0" step="1" value="10" placeholder="10"
               class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
           </div>
@@ -737,7 +837,8 @@
             class="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         </div>
 
-        <div id="case-packaging-fields" class="hidden space-y-3 p-3.5 bg-slate-950 border border-blue-500/30 rounded-xl">
+        <div id="case-packaging-fields"
+          class="hidden space-y-3 p-3.5 bg-slate-950 border border-blue-500/30 rounded-xl">
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label class="block text-[11px] font-medium text-slate-300 mb-1">Cases / Boxes *</label>
@@ -746,23 +847,28 @@
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-300 mb-1">Units / Case *</label>
-              <input type="number" id="item-qty-per-case" min="1" step="1" placeholder="e.g., 12" oninput="calculateCaseTotal()"
+              <input type="number" id="item-qty-per-case" min="1" step="1" placeholder="e.g., 12"
+                oninput="calculateCaseTotal()"
                 class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-300 mb-1">Loose Units</label>
-              <input type="number" id="item-loose-units" min="0" step="1" placeholder="e.g., 4" oninput="calculateCaseTotal()"
+              <input type="number" id="item-loose-units" min="0" step="1" placeholder="e.g., 4"
+                oninput="calculateCaseTotal()"
                 class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" />
             </div>
           </div>
-          <p class="text-[11px] text-slate-400">Add individual items not in a box in the <strong class="text-slate-200">Loose Units</strong> field.</p>
-          <div class="text-xs text-blue-400 font-semibold pt-1.5 flex items-center justify-between border-t border-slate-800/80">
+          <p class="text-[11px] text-slate-400">Add individual items not in a box in the <strong
+              class="text-slate-200">Loose Units</strong> field.</p>
+          <div
+            class="text-xs text-blue-400 font-semibold pt-1.5 flex items-center justify-between border-t border-slate-800/80">
             <span>Total Combined Units:</span>
             <span id="case-total-display" class="text-sm text-white">0</span>
           </div>
         </div>
 
-        <div id="roll-packaging-fields" class="hidden grid grid-cols-2 gap-3 p-3.5 bg-slate-950 border border-sky-500/30 rounded-xl">
+        <div id="roll-packaging-fields"
+          class="hidden grid grid-cols-2 gap-3 p-3.5 bg-slate-950 border border-sky-500/30 rounded-xl">
           <div>
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Number of Rolls *</label>
             <input type="number" id="item-rolls" min="0" step="1" placeholder="e.g., 3" oninput="calculateRollTotal()"
@@ -770,20 +876,24 @@
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-300 mb-1">Pounds per Roll (lbs/roll) *</label>
-            <input type="number" id="item-lbs-per-roll" min="0" step="0.01" placeholder="e.g., 25.0" oninput="calculateRollTotal()"
+            <input type="number" id="item-lbs-per-roll" min="0" step="0.01" placeholder="e.g., 25.0"
+              oninput="calculateRollTotal()"
               class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500" />
           </div>
-          <div class="col-span-2 text-xs text-sky-400 font-semibold pt-1 flex items-center justify-between border-t border-slate-800/80">
+          <div
+            class="col-span-2 text-xs text-sky-400 font-semibold pt-1 flex items-center justify-between border-t border-slate-800/80">
             <span>Total Calculated Weight:</span>
             <span class="text-sm text-white"><span id="roll-total-display">0</span> lbs</span>
           </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
-          <button type="button" onclick="closeItemModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+          <button type="button" onclick="closeItemModal()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
             Cancel
           </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium shadow-lg shadow-blue-900/30 transition">
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium shadow-lg shadow-blue-900/30 transition">
             Save Item
           </button>
         </div>
@@ -792,14 +902,16 @@
   </div>
 
   <!-- ==================== PRINT CUSTOMIZATION MODAL ==================== -->
-  <div id="print-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="print-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-lg font-bold text-white">Customize Print Report</h3>
           <p class="text-xs text-slate-400">Select which items and columns to include in your printout.</p>
         </div>
-        <button onclick="closePrintModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button onclick="closePrintModal()"
+          class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
 
       <div class="space-y-5">
@@ -838,44 +950,54 @@
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-semibold uppercase tracking-wider text-blue-400">2. Select Fields (Columns)</p>
-            <button type="button" onclick="toggleAllPrintFields()" class="text-[11px] text-indigo-400 hover:text-indigo-300">Toggle All</button>
+            <button type="button" onclick="toggleAllPrintFields()"
+              class="text-[11px] text-indigo-400 hover:text-indigo-300">Toggle All</button>
           </div>
-          
+
           <div class="grid grid-cols-2 gap-2.5 text-xs text-slate-200">
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="itemNumber" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="itemNumber" checked
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Item #</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="supplier" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="supplier" checked
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Supplier</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="name" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="name" checked
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Name</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="quantity" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="quantity" checked
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Qty &amp; Breakdown</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="minQty" checked class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="minQty" checked
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Min Qty</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="category" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="category"
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Category</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="subcategory" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="subcategory"
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Subcategory</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="price" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="price"
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Unit Price ($)</span>
             </label>
             <label class="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="print-col" value="total" class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
+              <input type="checkbox" name="print-col" value="total"
+                class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-blue-600" />
               <span>Total Value ($)</span>
             </label>
           </div>
@@ -884,11 +1006,17 @@
         <div class="flex items-center justify-between pt-2 border-t border-slate-800">
           <span id="print-match-count" class="text-xs font-medium text-slate-400">0 items matched</span>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="closePrintModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+            <button type="button" onclick="closePrintModal()"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
               Cancel
             </button>
-            <button type="button" onclick="executePrint()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium shadow-lg shadow-blue-900/30 transition flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <button type="button" onclick="executePrint()"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium shadow-lg shadow-blue-900/30 transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                </path>
+              </svg>
               <span>Generate &amp; Print</span>
             </button>
           </div>
@@ -900,22 +1028,22 @@
   <!-- ==================== FIREBASE SDK & LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { 
-      getAuth, 
-      signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword, 
-      onAuthStateChanged, 
-      signOut 
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      getFirestore, 
-      collection, 
-      doc, 
+    import {
+      getFirestore,
+      collection,
+      doc,
       getDoc,
       setDoc,
-      addDoc, 
-      updateDoc, 
-      deleteDoc, 
+      addDoc,
+      updateDoc,
+      deleteDoc,
       writeBatch,
       onSnapshot,
       query,
@@ -2632,9 +2760,9 @@
               <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Allowed Categories (Full)</p>
               <div class="flex flex-wrap gap-1.5">
                 ${cats.length > 0
-                  ? cats.map(c => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-blue-500/10 text-blue-300 border border-blue-500/20">${escapeHtml(c)}</span>`).join('')
-                  : `<span class="text-xs text-slate-500 italic">None</span>`
-                }
+            ? cats.map(c => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-blue-500/10 text-blue-300 border border-blue-500/20">${escapeHtml(c)}</span>`).join('')
+            : `<span class="text-xs text-slate-500 italic">None</span>`
+          }
               </div>
             </div>
 
@@ -2642,9 +2770,9 @@
               <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Allowed Subcategories</p>
               <div class="flex flex-wrap gap-1.5">
                 ${subs.length > 0
-                  ? subs.map(s => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">${escapeHtml(s)}</span>`).join('')
-                  : `<span class="text-xs text-slate-500 italic">None</span>`
-                }
+            ? subs.map(s => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">${escapeHtml(s)}</span>`).join('')
+            : `<span class="text-xs text-slate-500 italic">None</span>`
+          }
               </div>
             </div>
 
@@ -2652,9 +2780,9 @@
               <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Members</p>
               <div class="flex flex-wrap gap-1.5">
                 ${assignedUsers.length > 0
-                  ? assignedUsers.map(u => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-slate-900 text-slate-300 border border-slate-800">${escapeHtml(u.email)}</span>`).join('')
-                  : `<span class="text-xs text-slate-500 italic">No users assigned to this group</span>`
-                }
+            ? assignedUsers.map(u => `<span class="px-2.5 py-0.5 rounded-lg text-xs bg-slate-900 text-slate-300 border border-slate-800">${escapeHtml(u.email)}</span>`).join('')
+            : `<span class="text-xs text-slate-500 italic">No users assigned to this group</span>`
+          }
               </div>
             </div>
           </div>
@@ -2754,9 +2882,9 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-semibold text-white text-sm">${escapeHtml(u.email || 'Unknown')}</span>
                 ${userIsOwner
-                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/20 text-blue-300 border border-blue-500/30">OWNER (ALL ACCESS)</span>`
-                  : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isApproved ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">${isApproved ? 'APPROVED' : 'PENDING'}</span>`
-                }
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/20 text-blue-300 border border-blue-500/30">OWNER (ALL ACCESS)</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isApproved ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">${isApproved ? 'APPROVED' : 'PENDING'}</span>`
+          }
               </div>
 
               ${!userIsOwner ? `
@@ -2773,14 +2901,14 @@
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Assign Groups</p>
                   <div class="flex flex-wrap gap-1.5">
                     ${categoryGroupsData.length > 0 ? categoryGroupsData.map(grp => {
-                      const active = userGroups.includes(grp.id);
-                      return `
+            const active = userGroups.includes(grp.id);
+            return `
                         <button type="button" onclick="toggleUserGroupAssignment('${u.id}', '${grp.id}')"
                           class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${active ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
                           ${active ? '✓ ' : ''}${escapeHtml(grp.name)}
                         </button>
                       `;
-                    }).join('') : `<span class="text-xs text-slate-500 italic">No groups available</span>`}
+          }).join('') : `<span class="text-xs text-slate-500 italic">No groups available</span>`}
                   </div>
                 </div>
 
@@ -2788,14 +2916,14 @@
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Direct Categories</p>
                   <div class="flex flex-wrap gap-1.5">
                     ${categoriesData.map(cat => {
-                      const active = userDirectCats.includes(cat.name);
-                      return `
+            const active = userDirectCats.includes(cat.name);
+            return `
                         <button type="button" onclick="toggleUserDirectCategory('${u.id}', '${escapeHtml(cat.name)}')"
                           class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${active ? 'bg-blue-600 text-white border-blue-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
                           ${active ? '✓ ' : ''}${escapeHtml(cat.name)}
                         </button>
                       `;
-                    }).join('')}
+          }).join('')}
                   </div>
                 </div>
 
@@ -2803,15 +2931,15 @@
                   <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Direct Subcategories</p>
                   <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
                     ${allSubs.length > 0 ? allSubs.map(item => {
-                      const active = userDirectSubs.includes(item.key);
-                      const encoded = encodeURIComponent(item.key);
-                      return `
+            const active = userDirectSubs.includes(item.key);
+            const encoded = encodeURIComponent(item.key);
+            return `
                         <button type="button" onclick="toggleUserDirectSubcategory('${u.id}', '${encoded}')"
                           class="px-2 py-1 rounded-lg text-[11px] font-medium border transition ${active ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-400 hover:text-white border-slate-800'}">
                           ${active ? '✓ ' : ''}${escapeHtml(item.key)}
                         </button>
                       `;
-                    }).join('') : `<span class="text-xs text-slate-500 italic">No subcategories</span>`}
+          }).join('') : `<span class="text-xs text-slate-500 italic">No subcategories</span>`}
                   </div>
                 </div>
               </div>
@@ -3127,7 +3255,7 @@
       const catObj = getAccessibleCategories().find(c => c.name === selectedCatName);
       const subs = catObj && catObj.subcategories ? catObj.subcategories : [];
 
-      printSub.innerHTML = `<option value="">All Allowed Subcategories</option>` + 
+      printSub.innerHTML = `<option value="">All Allowed Subcategories</option>` +
         subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
 
       if (preselectSub && subs.includes(preselectSub)) {
@@ -3181,7 +3309,7 @@
 
       const now = new Date();
       document.getElementById('print-meta-date').textContent = `Generated: ${now.toLocaleDateString()} at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-      
+
       let filterLabel = cat ? `Category: ${cat}` : 'All Allowed Categories';
       if (sub) filterLabel += ` > ${sub}`;
       if (lowOnly) filterLabel += ' (Low Stock Only)';
@@ -3312,9 +3440,9 @@
         subs = Array.from(subSet);
       }
 
-      subFilter.innerHTML = `<option value="">All Allowed Subcategories</option>` + 
+      subFilter.innerHTML = `<option value="">All Allowed Subcategories</option>` +
         subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      
+
       if (subs.includes(currentSub)) {
         subFilter.value = currentSub;
       }
@@ -3331,7 +3459,7 @@
       if (subs.length === 0) {
         modalSub.innerHTML = `<option value="General">General</option>`;
       } else {
-        modalSub.innerHTML = `<option value="">Select subcategory...</option>` + 
+        modalSub.innerHTML = `<option value="">Select subcategory...</option>` +
           subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       }
 
@@ -3513,15 +3641,15 @@
             ${isOwnerUser ? `<button onclick="deleteCategory('${cat.id}')" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>` : ''}
           </div>
           <div class="flex flex-wrap gap-2 mt-2">
-            ${(cat.subcategories && cat.subcategories.length > 0) 
-              ? cat.subcategories.map(sub => `
+            ${(cat.subcategories && cat.subcategories.length > 0)
+          ? cat.subcategories.map(sub => `
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-900 text-slate-300 border border-slate-800">
                   ${escapeHtml(sub)}
                   ${isOwnerUser ? `<button onclick="deleteSubcategory('${cat.id}', '${escapeHtml(sub)}')" class="text-slate-500 hover:text-rose-400 font-bold">&times;</button>` : ''}
                 </span>
               `).join('')
-              : `<span class="text-xs text-slate-500 italic">No subcategories yet</span>`
-            }
+          : `<span class="text-xs text-slate-500 italic">No subcategories yet</span>`
+        }
           </div>
         </div>
       `).join('');
@@ -3556,7 +3684,7 @@
           document.getElementById('item-name').value = item.name;
           document.getElementById('item-category').value = item.category;
           populateModalSubcategories(item.subcategory);
-          
+
           const uType = item.unitType || 'Unit';
           document.getElementById('item-unit-type').value = uType;
           document.getElementById('item-price').value = item.price;
@@ -3720,4 +3848,5 @@
     }
   </script>
 </body>
+
 </html>
